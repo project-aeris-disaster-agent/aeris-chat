@@ -464,9 +464,14 @@ export function Chatbot() {
         '504',
       ].some((fragment) => normalized.includes(fragment));
 
+      // Plain words for the person; the support codes stay in the console.
       const message = backendUnavailable
-        ? 'Servers are busy, try again later #6656'
-        : 'A.E.R.I.S. is under maintenance, try again later #6657';
+        ? "Couldn't reach AERIS. Check your connection and try again."
+        : "AERIS couldn't answer just now. Please try again in a moment.";
+      console.error(
+        `[chat] send failed (${backendUnavailable ? '#6656 unreachable' : '#6657 server error'}):`,
+        rawMessage,
+      );
 
       setErrorPopup({
         message,
@@ -616,6 +621,9 @@ export function Chatbot() {
                   <>
                     <p className="mt-1 line-clamp-2 text-xs text-destructive-foreground/80">
                       Your message wasn&apos;t sent: &ldquo;{errorPopup.retry}&rdquo;
+                    </p>
+                    <p className="mt-1 text-xs font-semibold text-destructive-foreground">
+                      In an emergency, call 911.
                     </p>
                     <button
                       type="button"

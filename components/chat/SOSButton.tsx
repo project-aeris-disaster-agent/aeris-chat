@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { AlertTriangle } from "lucide-react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -14,8 +15,9 @@ export interface SOSButtonProps {
 
 export function SOSButton({ isActive: externalIsActive, onToggleSOS }: SOSButtonProps) {
   const [isActive, setIsActive] = useState(externalIsActive);
-  const [flashlightSupported, setFlashlightSupported] = useState(false);
-  const [flashlightPermission, setFlashlightPermission] = useState<"granted" | "denied" | "prompt">("prompt");
+  // Set once the torch has been asked for during this SOS, so a denied or
+  // unsupported camera is not prompted for again on every flash.
+  const torchRequestedRef = useRef(false);
 
   const screenFlashRef = useRef<HTMLDivElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -55,68 +57,44 @@ export function SOSButton({ isActive: externalIsActive, onToggleSOS }: SOSButton
     [1000, false], // long gap OFF before repeat
   ];
 
-  // Check flashlight support on mount
-  useEffect(() => {
-    const checkFlashlightSupport = async () => {
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: "environment" },
-          });
-          const track = stream.getVideoTracks()[0];
-          const capabilities = track.getCapabilities() as TorchVideoCapabilities;
-          
-          if (capabilities.torch) {
-            setFlashlightSupported(true);
-          }
-          
-          // Stop the test stream
-          stream.getTracks().forEach((t) => t.stop());
-        } catch (error) {
-          console.log("Flashlight not supported:", error);
-          setFlashlightSupported(false);
-        }
-      }
-    };
-
-    checkFlashlightSupport();
-  }, []);
-
-  // Request camera permission for flashlight
+  // Ask for the rear camera only when SOS is activated (a user gesture), never
+  // on page load: a camera prompt before the user has done anything reads as
+  // intrusive and gets denied, which then also breaks photo reports.
   const requestFlashlightPermission = async (): Promise<boolean> => {
-    if (!flashlightSupported) return false;
+    if (torchRequestedRef.current) return trackRef.current !== null;
+    torchRequestedRef.current = true;
+    if (!navigator.mediaDevices?.getUserMedia) return false;
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "environment" },
       });
-      
+
       const track = stream.getVideoTracks()[0];
-      const capabilities = track.getCapabilities() as TorchVideoCapabilities;
-      
-      if (capabilities.torch) {
+      const capabilities = track?.getCapabilities?.() as TorchVideoCapabilities | undefined;
+
+      if (capabilities?.torch && isActiveRef.current) {
         streamRef.current = stream;
         trackRef.current = track;
-        setFlashlightPermission("granted");
         return true;
-      } else {
-        stream.getTracks().forEach((t) => t.stop());
-        setFlashlightPermission("denied");
-        return false;
       }
+      stream.getTracks().forEach((t) => t.stop());
+      return false;
     } catch (error) {
-      console.error("Flashlight permission denied:", error);
-      setFlashlightPermission("denied");
+      console.log("Flashlight unavailable:", error);
       return false;
     }
   };
 
+  const releaseFlashlight = () => {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    trackRef.current = null;
+  };
+
   // Control flashlight
   const controlFlashlight = async (on: boolean) => {
-    if (!trackRef.current) {
-      const hasPermission = await requestFlashlightPermission();
-      if (!hasPermission) return;
-    }
+    if (!trackRef.current) return;
 
     try {
       if (trackRef.current && "applyConstraints" in trackRef.current) {
@@ -227,8 +205,9 @@ export function SOSButton({ isActive: externalIsActive, onToggleSOS }: SOSButton
       screenFlashRef.current.style.backgroundColor = isOn ? "white" : "black";
     }
 
-    // Control flashlight with same pattern (only ON when white)
-    if (flashlightSupported && flashlightPermission === "granted") {
+    // Control flashlight with same pattern (only ON when white). Read the
+    // ref, not state: this loop runs from the closure created at activation.
+    if (trackRef.current) {
       controlFlashlight(isOn).catch(console.error);
     }
 
@@ -256,10 +235,9 @@ export function SOSButton({ isActive: externalIsActive, onToggleSOS }: SOSButton
     // Start sound alarm
     startSoundAlarm();
 
-    // Request flashlight permission if needed
-    if (flashlightSupported && flashlightPermission === "prompt") {
-      requestFlashlightPermission();
-    }
+    // Ask for the torch now that the user has asked for SOS.
+    torchRequestedRef.current = false;
+    void requestFlashlightPermission();
 
     // Start pattern from the beginning
     processPatternSegment(0);
@@ -280,9 +258,14 @@ export function SOSButton({ isActive: externalIsActive, onToggleSOS }: SOSButton
     // Stop sound alarm
     stopSoundAlarm();
 
-    // Stop flashlight
+    // Turn the torch off and release the camera so the in-use light goes out.
     if (trackRef.current) {
-      controlFlashlight(false).catch(console.error);
+      const track = trackRef.current;
+      controlFlashlight(false)
+        .catch(console.error)
+        .finally(() => {
+          if (trackRef.current === track) releaseFlashlight();
+        });
     }
 
     // Cancel timeout
@@ -318,9 +301,7 @@ export function SOSButton({ isActive: externalIsActive, onToggleSOS }: SOSButton
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
       }
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((track) => track.stop());
-      }
+      releaseFlashlight();
       if (audioContextRef.current && audioContextRef.current.state !== "closed") {
         audioContextRef.current.close().catch(console.error);
       }
@@ -340,25 +321,27 @@ export function SOSButton({ isActive: externalIsActive, onToggleSOS }: SOSButton
         }}
       />
 
-      {/* SOS Button - Must be above flash overlay */}
-      <Button
-        onClick={toggleSOS}
-        variant="ghost"
-        size="icon"
-        className={cn(
-          "fixed top-2 left-2 md:top-4 md:left-4 z-[9999]",
-          "h-10 w-10 md:h-12 md:w-12",
-          "rounded-full",
-          "border-2",
-          "shadow-lg",
-          "pointer-events-auto",
-          isActive && "animate-pulse bg-red-600 hover:bg-red-700 text-white border-red-800 shadow-red-500/50",
-          !isActive && "bg-gray-100 hover:bg-gray-200 text-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700 dark:text-gray-300 dark:border-gray-700 border-gray-300 shadow-gray-500/30"
-        )}
-        aria-label={isActive ? "Deactivate SOS" : "Activate SOS"}
-      >
-        <AlertTriangle className="h-5 w-5 md:h-6 md:w-6" />
-      </Button>
+      {/* Stop control, shown only while SOS is on. SOS is started from the
+          dock; this is the way out, so it must stay reachable above the flash
+          overlay and the SOS confirm dialog (z 10003). Portalled to <body> to
+          escape the parent's stacking context without lifting the overlay. */}
+      {isActive && typeof document !== "undefined" && createPortal(
+        <Button
+          onClick={toggleSOS}
+          variant="ghost"
+          className={cn(
+            "fixed z-[10010] pointer-events-auto",
+            "top-[calc(env(safe-area-inset-top,0px)+0.5rem)] left-[calc(env(safe-area-inset-left,0px)+0.5rem)] md:top-4 md:left-4",
+            "h-11 gap-1.5 rounded-full border-2 border-red-800 bg-red-600 px-4 text-sm font-bold uppercase tracking-wide text-white shadow-lg shadow-red-500/50",
+            "hover:bg-red-700 hover:text-white",
+          )}
+          aria-label="Stop SOS"
+        >
+          <X className="h-5 w-5" aria-hidden />
+          Stop SOS
+        </Button>,
+        document.body,
+      )}
     </>
   );
 }

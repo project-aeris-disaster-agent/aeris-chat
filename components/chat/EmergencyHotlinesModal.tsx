@@ -34,7 +34,6 @@ import adsBanner from "@/assets/ads_v2_2026.gif";
 import bagyoLogo from "@/assets/Bagyo Logo@5x.png";
 import { HotlineTutorialPopup } from "@/components/chat/HotlineTutorialPopup";
 
-const HOTLINE_GUIDE_SEEN_KEY = "aeris_hotline_guide_seen";
 
 const QUICK_ACCESS_ICONS: Record<QuickAccessHotlineIcon, LucideIcon> = {
   radio: Radio,
@@ -97,16 +96,9 @@ export function EmergencyHotlinesModal({ isOpen, onClose, position }: EmergencyH
     if (isOpen) {
       setSearchQuery("");
       setSelectedArea(locale.defaultFilter);
-
-      // Auto-launch the guided tutorial the first time a user opens hotlines.
-      try {
-        if (!localStorage.getItem(HOTLINE_GUIDE_SEEN_KEY)) {
-          setIsTutorialOpen(true);
-          localStorage.setItem(HOTLINE_GUIDE_SEEN_KEY, "1");
-        }
-      } catch {
-        // localStorage unavailable — skip auto-open silently.
-      }
+      // Open on the numbers. The guide is one tap away ("Who to call?") but
+      // never stands between someone in an emergency and the list.
+      setIsTutorialOpen(false);
     }
   }, [isOpen, locale.defaultFilter]);
 
@@ -213,12 +205,13 @@ export function EmergencyHotlinesModal({ isOpen, onClose, position }: EmergencyH
             <div className="flex shrink-0 items-center gap-0.5">
               <Button
                 variant="outline"
-                size="icon"
+                size="sm"
                 onClick={() => setIsTutorialOpen(true)}
                 aria-label="Who to call? Open guide"
-                className="h-7 w-7 border-muted-foreground/25"
+                className="h-9 gap-1 rounded-full border-muted-foreground/25 px-3 text-xs font-semibold"
               >
-                <HelpCircle className="h-3.5 w-3.5" />
+                <HelpCircle className="h-3.5 w-3.5" aria-hidden />
+                Who to call?
               </Button>
               <Button
                 variant="ghost"
