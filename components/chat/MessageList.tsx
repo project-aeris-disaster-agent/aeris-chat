@@ -18,7 +18,6 @@ export type DraftEntry = {
 interface MessageListProps {
   messages: Message[]
   isLoading?: boolean
-  selectedColors?: number[][]
   sessionId?: string | null
   /** Draft proposals keyed by the user-message id that triggered them. */
   draftsByUserMessageId?: Record<string, DraftEntry>
@@ -33,7 +32,6 @@ interface MessageListProps {
 function MessageListComponent({
   messages,
   isLoading,
-  selectedColors,
   sessionId,
   draftsByUserMessageId,
   onDraftStatusChange,
@@ -44,7 +42,7 @@ function MessageListComponent({
   onOpenForecast,
 }: MessageListProps) {
   return (
-    <div className="max-w-4xl mx-auto space-y-4">
+    <div className="mx-auto flex max-w-3xl flex-col gap-4">
       {messages.map((message) => {
         const entry =
           message.role === 'user' && draftsByUserMessageId
@@ -54,14 +52,13 @@ function MessageListComponent({
           <div key={message.id}>
             <MessageItem
               message={message}
-              selectedColors={selectedColors}
               onOpenHotlines={onOpenHotlines}
               onOpenReportInbox={onOpenReportInbox}
               onStatusUpdate={onStatusUpdate}
               onOpenForecast={onOpenForecast}
             />
             {entry && (
-              <div className="flex justify-start">
+              <div className="mt-2 flex justify-start pl-10">
                 <IncidentDraftCard
                   draft={entry.draft}
                   sessionId={sessionId ?? null}

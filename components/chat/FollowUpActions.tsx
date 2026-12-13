@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { Button } from "@/components/ui/button";
 import { Phone, ShieldCheck, MessageCircle } from "lucide-react";
 
 export type FollowUpAction = "hotlines" | "verify_phone" | "status_update";
@@ -42,20 +41,22 @@ export function FollowUpActions({
 
   return (
     <div className="mt-3 flex flex-wrap gap-2">
-      {actions.map((action) => {
+      {actions.map((action, index) => {
         const Icon = META[action].icon;
         return (
-          <Button
+          <button
             key={action}
             type="button"
-            size="sm"
-            variant="outline"
             onClick={() => handle(action)}
-            className="bg-white/80 dark:bg-black/40"
+            className={
+              index === 0
+                ? "aeris-btn-cta min-h-[2.5rem] px-3.5 text-chrome"
+                : "aeris-btn-soft min-h-[2.5rem] px-3.5 text-chrome"
+            }
           >
-            <Icon className="mr-1.5 h-3.5 w-3.5" />
+            <Icon className="h-4 w-4" aria-hidden />
             {META[action].label}
-          </Button>
+          </button>
         );
       })}
     </div>

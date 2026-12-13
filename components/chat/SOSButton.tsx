@@ -313,7 +313,7 @@ export function SOSButton({ isActive: externalIsActive, onToggleSOS }: SOSButton
       {/* Screen flash overlay */}
       <div
         ref={screenFlashRef}
-        className="fixed inset-0 z-[9998] pointer-events-none"
+        className="pointer-events-none fixed inset-0 z-sos-flash"
         style={{ 
           display: "none", 
           opacity: 1, 
@@ -323,17 +323,17 @@ export function SOSButton({ isActive: externalIsActive, onToggleSOS }: SOSButton
 
       {/* Stop control, shown only while SOS is on. SOS is started from the
           dock; this is the way out, so it must stay reachable above the flash
-          overlay and the SOS confirm dialog (z 10003). Portalled to <body> to
+          overlay and the SOS confirm sheet (z-sos-sheet). Portalled to <body> to
           escape the parent's stacking context without lifting the overlay. */}
       {isActive && typeof document !== "undefined" && createPortal(
         <Button
           onClick={toggleSOS}
           variant="ghost"
           className={cn(
-            "fixed z-[10010] pointer-events-auto",
+            "fixed z-sos pointer-events-auto",
             "top-[calc(env(safe-area-inset-top,0px)+0.5rem)] left-[calc(env(safe-area-inset-left,0px)+0.5rem)] md:top-4 md:left-4",
-            "h-11 gap-1.5 rounded-full border-2 border-red-800 bg-red-600 px-4 text-sm font-bold uppercase tracking-wide text-white shadow-lg shadow-red-500/50",
-            "hover:bg-red-700 hover:text-white",
+            "aeris-btn-danger h-11 rounded-full border-2 border-white px-4 text-body-sm",
+            "hover:text-white",
           )}
           aria-label="Stop SOS"
         >

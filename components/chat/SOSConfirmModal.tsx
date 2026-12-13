@@ -2,9 +2,8 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { AlertTriangle, CheckCircle2, Loader2, LocateFixed, Phone, Siren, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { AlertTriangle, CheckCircle2, Loader2, LocateFixed, Phone, Siren } from "lucide-react";
+import { Sheet } from "@/components/ui/sheet";
 import { getAnonymousSessionId } from "@/lib/utils/anonymous-session";
 import {
   clearIpLocationCache,
@@ -248,153 +247,124 @@ export function SOSConfirmModal({
   const sent = dispatch.status === "sent";
 
   return (
-    <>
-      <div className="fixed inset-0 z-[10002] bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="fixed inset-0 z-[10003] flex items-center justify-center p-4 pointer-events-none">
-        <div
-          className="pointer-events-auto flex w-full max-w-md flex-col overflow-hidden rounded-2xl border border-red-500/50 bg-background shadow-2xl"
-          onClick={(event) => event.stopPropagation()}
-        >
-          {/* Header */}
-          <div className="flex items-start gap-3 border-b border-border bg-red-500/10 px-5 py-4">
-            {sent ? (
-              <CheckCircle2 className="mt-0.5 h-6 w-6 flex-shrink-0 text-green-600 dark:text-green-400" />
-            ) : (
-              <AlertTriangle className="mt-0.5 h-6 w-6 flex-shrink-0 animate-pulse text-red-600 dark:text-red-400" />
-            )}
-            <div className="flex-1">
-              <h2 className="text-base font-bold leading-tight text-foreground">
-                {sent ? "SOS dispatched to responders" : "Confirm your SOS"}
-              </h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {sent
-                  ? "Your distress signal is now live on the AERIS dashboard."
-                  : "AERIS will send your live location as an emergency report."}
-              </p>
-            </div>
+    <Sheet
+      isOpen={isOpen}
+      onClose={onClose}
+      layer="sos"
+      size="sm"
+      title={sent ? "SOS sent to responders" : "Confirm your SOS"}
+      subtitle={
+        sent
+          ? "Your distress signal is live on the AERIS dashboard."
+          : "AERIS will send your location as an emergency report."
+      }
+      icon={sent ? CheckCircle2 : AlertTriangle}
+      tone={sent ? "ok" : "danger"}
+      closeLabel="Close SOS dialog"
+      footer={
+        sent ? (
+          <>
+            <button type="button" className="aeris-btn-soft flex-1 sm:flex-none" onClick={onClose}>
+              Done
+            </button>
             <button
               type="button"
-              onClick={onClose}
-              className="rounded-md p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground"
-              aria-label="Close SOS dialog"
+              className="aeris-btn-danger flex-1 sm:flex-none"
+              onClick={() => {
+                window.location.href = "tel:911";
+              }}
             >
-              <X className="h-4 w-4" />
+              <Phone className="h-4 w-4" aria-hidden />
+              Call 911
+            </button>
+          </>
+        ) : (
+          <div className="flex w-full flex-col gap-1.5">
+            <button
+              type="button"
+              className="aeris-btn-danger min-h-[3.25rem] w-full text-body"
+              onClick={() => void dispatchSOS()}
+              disabled={dispatch.status === "dispatching" || (!location && locating)}
+            >
+              {dispatch.status === "dispatching" ? (
+                <>
+                  <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+                  Sending SOS…
+                </>
+              ) : (
+                <>
+                  <Siren className="h-5 w-5" aria-hidden />
+                  Send SOS to responders
+                </>
+              )}
+            </button>
+            <p className="text-center text-chrome font-semibold text-aeris-muted">
+              The flashing light and alarm stay on while SOS is active.
+            </p>
+          </div>
+        )
+      }
+    >
+      {sent ? (
+        <div className="flex flex-col gap-4">
+          <div className="aeris-notice px-4 py-3" data-tone="ok">
+            <p className="aeris-label text-aeris-ok">Report ID</p>
+            <p className="mt-1 break-all font-mono text-chrome font-bold text-aeris-ink2">
+              {dispatch.messageId ?? dispatch.reportId}
+            </p>
+            {location && <p className="mt-2 text-chrome font-semibold text-aeris-muted">{location.label}</p>}
+          </div>
+          <p className="text-body-sm font-semibold text-aeris-ink2">
+            Keep the alarm running so responders can find you. To speak to someone now, call 911.
+          </p>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="aeris-label">Your location</span>
+            <button
+              type="button"
+              onClick={() => void redetect()}
+              disabled={locating}
+              className="aeris-btn-soft min-h-[2.25rem] px-3 text-chrome"
+            >
+              {locating ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+              ) : (
+                <LocateFixed className="h-3.5 w-3.5" aria-hidden />
+              )}
+              {locating ? "Detecting…" : "Detect again"}
             </button>
           </div>
 
-          {sent ? (
-            <div className="space-y-4 px-5 py-4">
-              <div className="rounded-lg border border-green-500/30 bg-green-500/10 p-3 text-sm">
-                <p className="font-semibold text-foreground">Report ID</p>
-                <p className="mt-0.5 break-all text-xs text-muted-foreground">
-                  {dispatch.messageId ?? dispatch.reportId}
-                </p>
-                {location && (
-                  <p className="mt-2 text-xs text-muted-foreground">{location.label}</p>
-                )}
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Keep the alarm running so responders can find you. For immediate
-                voice contact, call 911 now.
-              </p>
-              <div className="flex flex-col gap-2 sm:flex-row-reverse">
-                <Button
-                  type="button"
-                  className="flex-1 gap-2 bg-red-600 text-white hover:bg-red-700"
-                  onClick={() => {
-                    window.location.href = "tel:911";
-                  }}
-                >
-                  <Phone className="h-4 w-4" />
-                  Call 911
-                </Button>
-                <Button type="button" variant="outline" className="flex-1" onClick={onClose}>
-                  Done
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-3 px-5 py-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Your location</span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => void redetect()}
-                  disabled={locating}
-                  className="h-7 gap-1.5 px-2 text-xs text-muted-foreground"
-                >
-                  {locating ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <LocateFixed className="h-3.5 w-3.5" />
-                  )}
-                  {locating ? "Detecting..." : "Re-detect"}
-                </Button>
-              </div>
+          <div className="aeris-row space-y-2 overflow-hidden p-2">
+            <LocationMapPicker
+              center={location?.position ?? DEFAULT_MAP_CENTER}
+              selected={location?.position}
+              onSelect={(position) => void pinFromMap(position)}
+            />
+            <p className="px-1 text-chrome font-semibold text-aeris-muted">
+              Drag the map so the pin sits exactly where help is needed.
+            </p>
+          </div>
 
-              <div className="space-y-2 rounded-md border border-border bg-muted/20 p-2">
-                <LocationMapPicker
-                  center={location?.position ?? DEFAULT_MAP_CENTER}
-                  selected={location?.position}
-                  onSelect={(position) => void pinFromMap(position)}
-                />
-                <p className="text-xs text-muted-foreground">
-                  Drag the map so the pin sits exactly where help is needed.
-                </p>
-              </div>
+          <div className="aeris-notice px-3 py-2 text-chrome font-bold text-aeris-ink2" data-tone="danger">
+            {locating
+              ? "Detecting your location…"
+              : reverseGeocoding
+                ? "Finding the address…"
+                : location
+                  ? `${location.label}${location.accuracyM ? `, accurate to about ${location.accuracyM} m` : ""}`
+                  : "Drag the map to set your exact location."}
+          </div>
 
-              <div
-                className={cn(
-                  "rounded-md border-2 border-red-500/40 bg-red-500/[0.06] px-2 py-[6px] text-[11px] leading-tight text-muted-foreground",
-                  "dark:border-red-500/50 dark:bg-red-500/15",
-                )}
-              >
-                {locating
-                  ? "Detecting your location..."
-                  : reverseGeocoding
-                    ? "Resolving address..."
-                    : location
-                      ? `${location.label}${
-                          location.accuracyM
-                            ? `, accuracy about ${location.accuracyM}m`
-                            : ""
-                        }`
-                      : "Drag the map to set your exact location."}
-              </div>
-
-              {dispatch.status === "error" && (
-                <p className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-300">
-                  {dispatch.message}
-                </p>
-              )}
-
-              <Button
-                type="button"
-                className="w-full gap-2 bg-red-600 py-6 text-base font-bold text-white hover:bg-red-700"
-                onClick={() => void dispatchSOS()}
-                disabled={dispatch.status === "dispatching" || (!location && locating)}
-              >
-                {dispatch.status === "dispatching" ? (
-                  <>
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                    Dispatching SOS...
-                  </>
-                ) : (
-                  <>
-                    <Siren className="h-5 w-5" />
-                    Send SOS to responders
-                  </>
-                )}
-              </Button>
-              <p className="text-center text-[11px] text-muted-foreground">
-                The flashing light &amp; alarm stay active while SOS is on.
-              </p>
-            </div>
+          {dispatch.status === "error" && (
+            <p role="alert" className="aeris-notice px-3 py-2 text-body-sm font-bold text-aeris-danger" data-tone="danger">
+              {dispatch.message}
+            </p>
           )}
         </div>
-      </div>
-    </>
+      )}
+    </Sheet>
   );
 }

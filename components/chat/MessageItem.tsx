@@ -8,6 +8,7 @@ import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import { FollowUpActions, type FollowUpAction } from './FollowUpActions'
 import { Headset, ShieldAlert, CheckCircle2 } from 'lucide-react'
+import { AerisAvatar } from './ChatChrome'
 import { enrichChildren, type MessageEnrichHandlers } from '@/lib/chat/message-enrichment'
 
 // Plugin arrays are hoisted so they keep a stable identity across renders and
@@ -29,13 +30,13 @@ function createMarkdownComponents(handlers: MessageEnrichHandlers): Components {
     code: ({ node: _node, className, children, ...props }) => {
       const isBlock = /language-(\w+)/.test(className || '')
       return isBlock ? (
-        <pre className="bg-gray-900 rounded p-4 overflow-x-auto">
+        <pre>
           <code className={className} {...props}>
             {children}
           </code>
         </pre>
       ) : (
-        <code className="bg-gray-100 px-1 py-0.5 rounded text-sm dark:bg-gray-800" {...props}>
+        <code {...props}>
           {children}
         </code>
       )
@@ -45,7 +46,6 @@ function createMarkdownComponents(handlers: MessageEnrichHandlers): Components {
 
 interface MessageItemProps {
   message: Message
-  selectedColors?: number[][]
   onOpenHotlines?: () => void
   onOpenReportInbox?: () => void
   onStatusUpdate?: (reportId: string | undefined) => void
@@ -86,7 +86,6 @@ function readString(metadata: unknown, key: string): string | undefined {
 
 function MessageItemComponent({
   message,
-  selectedColors,
   onOpenHotlines,
   onOpenReportInbox,
   onStatusUpdate,
@@ -118,81 +117,72 @@ function MessageItemComponent({
     )
   }, [isAssistant, message.content, markdownComponents])
 
-  const getBorderColor = () => {
-    if (!selectedColors || selectedColors.length === 0) {
-      return undefined
-    }
-    const [r, g, b] = selectedColors[0]
-    return `rgb(${r}, ${g}, ${b})`
+  const time = formatTime(message.created_at)
+
+  if (isUser) {
+    return (
+      <div className="flex justify-end pl-10">
+        <div className="max-w-[85%] md:max-w-[75%]">
+          <div className="aeris-bubble-user px-4 py-2.5 text-body-sm font-bold leading-relaxed sm:text-body">
+            {renderedContent}
+          </div>
+          <div className="mt-1 pr-1 text-right text-chrome font-semibold text-aeris-muted">{time}</div>
+        </div>
+      </div>
+    )
   }
 
-  const borderColor = getBorderColor()
-
-  const kindClass =
+  // AERIS (and operator) replies: avatar on the left, white row or tone notice.
+  const notice =
     kind === 'urgent-followup'
-      ? 'border-red-500/70 bg-red-500/10 dark:bg-red-500/10'
+      ? { tone: 'danger', icon: ShieldAlert, label: 'Urgent follow-up', ink: 'text-aeris-danger' }
       : kind === 'operator'
-        ? 'border-emerald-500/60 bg-emerald-500/10 dark:bg-emerald-500/10'
+        ? { tone: 'accent', icon: Headset, label: 'AERIS operator', ink: 'text-aeris-accent' }
         : kind === 'ack'
-          ? 'border-sky-500/60 bg-sky-500/10 dark:bg-sky-500/10'
-          : ''
-
-  const baseAssistantClass =
-    'bg-white/30 text-black dark:bg-black/30 dark:text-white border-2'
+          ? { tone: 'ok', icon: CheckCircle2, label: 'Report received', ink: 'text-aeris-ok' }
+          : null
+  const operatorName = kind === 'operator' ? readString(message.metadata, 'operatorName') : undefined
 
   return (
-    <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
-      <div
-        className={`max-w-3xl rounded-lg px-4 py-3 ${
-          isUser
-            ? 'bg-yellow-400/20 border-2 border-yellow-400 text-black dark:bg-yellow-400/20 dark:border-yellow-400 dark:text-white'
-            : kindClass
-              ? `${kindClass} text-black dark:text-white border-2`
-              : baseAssistantClass
-        }`}
-        style={!isUser && !kindClass && borderColor ? { borderColor } : undefined}
-      >
-        {kind === 'operator' && (
-          <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
-            <Headset className="h-3.5 w-3.5" />
-            AERIS Operator
-            {readString(message.metadata, 'operatorName') && (
-              <span className="font-normal opacity-80">
-                · {readString(message.metadata, 'operatorName')}
-              </span>
-            )}
-          </div>
-        )}
-        {kind === 'urgent-followup' && (
-          <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-red-700 dark:text-red-300">
-            <ShieldAlert className="h-3.5 w-3.5" />
-            Urgent follow-up
-          </div>
-        )}
-        {kind === 'ack' && (
-          <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-300">
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            Report received
-          </div>
-        )}
+    <div className="flex items-start gap-2 pr-6 md:pr-16">
+      {kind === 'operator' ? (
+        <span
+          aria-hidden
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-white bg-aeris-kicker text-aeris-accent shadow-[0_2px_8px_rgb(15_42_71/0.18)]"
+        >
+          <Headset className="h-4 w-4" />
+        </span>
+      ) : (
+        <AerisAvatar size="sm" />
+      )}
+      <div className="min-w-0 max-w-full">
+        <div
+          className={notice ? 'aeris-notice px-4 py-3 text-aeris-text' : 'aeris-bubble-bot px-4 py-3'}
+          data-tone={notice?.tone}
+        >
+          {notice && (
+            <div className={`mb-1.5 flex items-center gap-1.5 aeris-label ${notice.ink}`}>
+              <notice.icon className="h-3.5 w-3.5" aria-hidden />
+              {notice.label}
+              {operatorName && <span className="normal-case tracking-normal text-aeris-muted">· {operatorName}</span>}
+            </div>
+          )}
 
-        <div className="prose prose-sm max-w-none">
-          {renderedContent}
+          <div className="prose max-w-none">{renderedContent}</div>
+
+          {kind === 'urgent-followup' && (
+            <FollowUpActions
+              actions={readActions(message.metadata)}
+              reportId={readString(message.metadata, 'reportId')}
+              reportMessageId={readString(message.metadata, 'reportMessageId')}
+              onOpenHotlines={onOpenHotlines}
+              onOpenReportInbox={onOpenReportInbox}
+              onStatusUpdate={onStatusUpdate}
+            />
+          )}
         </div>
-
-        {kind === 'urgent-followup' && (
-          <FollowUpActions
-            actions={readActions(message.metadata)}
-            reportId={readString(message.metadata, 'reportId')}
-            reportMessageId={readString(message.metadata, 'reportMessageId')}
-            onOpenHotlines={onOpenHotlines}
-            onOpenReportInbox={onOpenReportInbox}
-            onStatusUpdate={onStatusUpdate}
-          />
-        )}
-
-        <div className="text-xs mt-2 text-black/70 dark:text-white/70">
-          {formatTime(message.created_at)}
+        <div className="mt-1 pl-1 text-chrome font-semibold text-aeris-muted">
+          {kind === 'operator' ? 'Operator' : 'AERIS'} · {time}
         </div>
       </div>
     </div>

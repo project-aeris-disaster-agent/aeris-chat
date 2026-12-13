@@ -2,7 +2,6 @@
 
 import React from "react";
 import {
-  X,
   Newspaper,
   RefreshCw,
   ExternalLink,
@@ -13,6 +12,8 @@ import {
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
+import { Sheet } from "@/components/ui/sheet";
+import { AdBanner } from "@/components/chat/BottomNavBar";
 import { useNews } from "@/hooks/useNews";
 import type { NewsItem } from "@/lib/news/rss";
 
@@ -53,7 +54,7 @@ function NewsCard({ item }: { item: NewsItem }) {
       href={item.link}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex gap-3 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+      className="aeris-row group flex gap-3 p-3 transition-colors hover:border-aeris-rim"
     >
       {item.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -61,7 +62,7 @@ function NewsCard({ item }: { item: NewsItem }) {
           src={item.imageUrl}
           alt=""
           loading="lazy"
-          className="h-16 w-16 shrink-0 rounded-md object-cover bg-muted"
+          className="h-16 w-16 shrink-0 rounded-[10px] bg-aeris-elev object-cover"
           onError={(e) => {
             e.currentTarget.style.display = "none";
           }}
@@ -69,14 +70,14 @@ function NewsCard({ item }: { item: NewsItem }) {
       ) : null}
 
       <div className="min-w-0 flex-1">
-        <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
+        <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-chrome">
           {item.isDisaster && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-700 dark:text-amber-400">
+            <span className="aeris-kicker px-2 py-0.5" data-tone="warm">
               <AlertTriangle className="h-3 w-3" />
               Alert
             </span>
           )}
-          <span className="font-medium text-foreground/80">{item.source}</span>
+          <span className="font-extrabold text-aeris-ink2">{item.source}</span>
           {item.publishedAt && (
             <>
               <span className="text-muted-foreground/50">·</span>
@@ -85,12 +86,12 @@ function NewsCard({ item }: { item: NewsItem }) {
           )}
         </div>
 
-        <h3 className="text-sm font-semibold leading-snug text-foreground line-clamp-2 group-hover:underline">
+        <h3 className="text-body-sm font-extrabold leading-snug text-aeris-text line-clamp-2 group-hover:text-aeris-accent">
           {item.title}
         </h3>
 
         {item.summary && (
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground line-clamp-2">
+          <p className="mt-1 text-chrome font-semibold leading-relaxed text-aeris-muted line-clamp-2">
             {item.summary}
           </p>
         )}
@@ -105,12 +106,12 @@ function FeedSkeleton() {
   return (
     <div className="space-y-2.5">
       {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className="flex gap-3 rounded-lg border border-border p-3">
-          <div className="h-16 w-16 shrink-0 animate-pulse rounded-md bg-muted" />
+        <div key={i} className="aeris-row flex gap-3 p-3">
+          <div className="aeris-skeleton h-16 w-16 shrink-0" />
           <div className="flex-1 space-y-2 py-1">
-            <div className="h-2.5 w-1/3 animate-pulse rounded bg-muted" />
-            <div className="h-3.5 w-full animate-pulse rounded bg-muted" />
-            <div className="h-3 w-2/3 animate-pulse rounded bg-muted" />
+            <div className="aeris-skeleton h-3 w-1/3" />
+            <div className="aeris-skeleton h-4 w-full" />
+            <div className="aeris-skeleton h-3 w-2/3" />
           </div>
         </div>
       ))}
@@ -174,72 +175,40 @@ export function NewsPanelModal({ isOpen, onClose }: NewsPanelModalProps) {
   const hasMore = visibleCount < filtered.length;
 
   return (
-    <>
-      <div
-        className="fixed inset-0 z-[10000] bg-black/50 backdrop-blur-sm"
-        onClick={onClose}
-      />
-
-      <div className="fixed inset-0 z-[10001] flex items-center justify-center p-2 md:p-4 pointer-events-none">
-        <div
-          className={cn(
-            "bg-background border border-border rounded-lg shadow-xl",
-            "w-full max-w-lg h-[90dvh] md:h-[85dvh]",
-            "flex flex-col pointer-events-auto overflow-hidden",
-            "animate-in fade-in-0 zoom-in-95 duration-200",
-          )}
-          onClick={(e) => e.stopPropagation()}
+    <Sheet
+      isOpen={isOpen}
+      onClose={onClose}
+      title="News"
+      subtitle="Disaster updates and national headlines"
+      icon={Newspaper}
+      size="md"
+      tall
+      closeLabel="Close news panel"
+      bodyClassName="flex flex-col p-0"
+      headerActions={
+        <button
+          type="button"
+          onClick={() => refetch()}
+          disabled={isFetching}
+          className="aeris-round"
+          aria-label="Refresh news"
+          title="Refresh"
         >
-          {/* Header */}
-          <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3 md:px-6 md:py-4 flex-shrink-0">
-            <div className="flex min-w-0 items-center gap-2">
-              <Newspaper className="h-5 w-5 shrink-0 text-amber-500" />
-              <div className="min-w-0">
-                <h2 className="truncate text-base font-bold leading-tight text-foreground md:text-lg">
-                  News
-                </h2>
-                <p className="truncate text-xs text-muted-foreground">
-                  Disaster updates and national headlines
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => refetch()}
-                disabled={isFetching}
-                className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
-                aria-label="Refresh news"
-                title="Refresh"
-              >
-                <RefreshCw className={cn("h-4 w-4", isFetching && "animate-spin")} />
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-                aria-label="Close news panel"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
-
+          <RefreshCw className={cn("h-4 w-4", isFetching && "animate-spin")} aria-hidden />
+        </button>
+      }
+    >
           {/* Filters */}
           {!isLoading && !isError && items.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2 md:px-6 flex-shrink-0">
-              <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-2 border-b border-aeris-border px-4 py-2.5 flex-shrink-0">
+              <div className="aeris-seg">
                 {CATEGORY_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
                     type="button"
                     onClick={() => setCategory(opt.value)}
-                    className={cn(
-                      "rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
-                      category === opt.value
-                        ? "bg-foreground text-background"
-                        : "border border-border text-muted-foreground hover:bg-muted",
-                    )}
+                    aria-pressed={category === opt.value}
+                    className="aeris-seg-btn min-h-[2.25rem] px-3 text-chrome"
                   >
                     {opt.label}
                   </button>
@@ -251,7 +220,7 @@ export function NewsPanelModal({ isOpen, onClose }: NewsPanelModalProps) {
                   value={source}
                   onChange={(e) => setSource(e.target.value)}
                   aria-label="Filter by source"
-                  className="max-w-[8.5rem] truncate rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="aeris-input h-9 max-w-[9rem] truncate px-2 text-chrome"
                 >
                   <option value="all">All sources</option>
                   {sourceOptions.map((s) => (
@@ -266,7 +235,7 @@ export function NewsPanelModal({ isOpen, onClose }: NewsPanelModalProps) {
                   onClick={() =>
                     setSortOrder((o) => (o === "newest" ? "oldest" : "newest"))
                   }
-                  className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted"
+                  className="aeris-btn-soft min-h-[2.25rem] px-2.5 text-chrome"
                   title={sortOrder === "newest" ? "Newest first" : "Oldest first"}
                   aria-label="Toggle sort order"
                 >
@@ -282,7 +251,8 @@ export function NewsPanelModal({ isOpen, onClose }: NewsPanelModalProps) {
           )}
 
           {/* Feed */}
-          <div className="flex-1 min-h-0 overflow-y-auto px-4 py-3 md:px-6">
+          <div className="flex-1 min-h-0 overflow-y-auto px-4 py-3">
+            <AdBanner className="mb-3" />
             {isLoading ? (
               <FeedSkeleton />
             ) : isError ? (
@@ -297,7 +267,7 @@ export function NewsPanelModal({ isOpen, onClose }: NewsPanelModalProps) {
                 <button
                   type="button"
                   onClick={() => refetch()}
-                  className="mt-1 inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+                  className="aeris-btn-soft mt-1"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   Retry
@@ -323,7 +293,7 @@ export function NewsPanelModal({ isOpen, onClose }: NewsPanelModalProps) {
               <div className="space-y-4">
                 {disasterItems.length > 0 && (
                   <section className="space-y-2.5">
-                    <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">
+                    <h4 className="aeris-label flex items-center gap-1.5 text-aeris-warn">
                       <AlertTriangle className="h-3.5 w-3.5" />
                       Disaster updates
                     </h4>
@@ -336,7 +306,7 @@ export function NewsPanelModal({ isOpen, onClose }: NewsPanelModalProps) {
                 {generalItems.length > 0 && (
                   <section className="space-y-2.5">
                     {grouped && (
-                      <h4 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                      <h4 className="aeris-label">
                         Latest news
                       </h4>
                     )}
@@ -350,7 +320,7 @@ export function NewsPanelModal({ isOpen, onClose }: NewsPanelModalProps) {
                   <button
                     type="button"
                     onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-md border border-border py-2.5 text-sm font-medium text-foreground hover:bg-muted"
+                    className="aeris-btn-soft w-full"
                   >
                     Load more
                   </button>
@@ -360,15 +330,13 @@ export function NewsPanelModal({ isOpen, onClose }: NewsPanelModalProps) {
           </div>
 
           {/* Footer */}
-          <div className="border-t border-border px-4 py-2 md:px-6 flex-shrink-0">
-            <p className="flex items-center gap-1.5 text-[11px] leading-snug text-muted-foreground">
+          <div className="border-t border-aeris-border px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex-shrink-0">
+            <p className="flex items-center gap-1.5 text-chrome font-semibold leading-snug text-aeris-muted">
               {isFetching && <Loader2 className="h-3 w-3 animate-spin" />}
               Aggregated from PAGASA coverage, GMA, ABS-CBN, One News, and other PH
               outlets. Always follow PAGASA, PHIVOLCS, and NDRRMC for official advisories.
             </p>
           </div>
-        </div>
-      </div>
-    </>
+    </Sheet>
   );
 }

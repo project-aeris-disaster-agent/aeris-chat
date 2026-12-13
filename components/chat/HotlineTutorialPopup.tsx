@@ -13,10 +13,9 @@ import {
   ShieldAlert,
   Siren,
   Tent,
-  X,
   type LucideIcon,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Sheet } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 type CallTarget = {
@@ -153,143 +152,88 @@ export function HotlineTutorialPopup({
   };
 
   return (
-    <>
-      <div
-        className="fixed inset-0 z-[10002] bg-black/50 backdrop-blur-sm"
-        onClick={onClose}
-      />
-      <div className="fixed inset-0 z-[10003] flex items-center justify-center p-4 pointer-events-none">
-        <div
-          className="pointer-events-auto flex w-full max-w-md flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl animate-in fade-in-0 zoom-in-95 duration-200"
-          onClick={(event) => event.stopPropagation()}
-        >
-          {/* Header */}
-          <div
-            className={cn(
-              "flex items-start gap-3 border-b border-border px-5 py-4",
-              urgent ? "bg-red-500/10" : "bg-primary/10",
+    <Sheet
+      isOpen={isOpen}
+      onClose={onClose}
+      layer="top"
+      size="sm"
+      title="Who should I call?"
+      subtitle={`Step ${stepIndex + 1} of ${totalSteps} · AERIS hotline guide`}
+      icon={Icon}
+      tone={urgent ? "danger" : "default"}
+      closeLabel="Close hotline guide"
+      footer={
+        <>
+          <button type="button" className="aeris-btn-soft" onClick={goBack} disabled={isFirst}>
+            <ChevronLeft className="h-4 w-4" aria-hidden />
+            Back
+          </button>
+          <button type="button" className="aeris-btn-cta ml-auto flex-1 sm:flex-none" onClick={goNext}>
+            {isLast ? (
+              "Done"
+            ) : (
+              <>
+                Next
+                <ChevronRight className="h-4 w-4" aria-hidden />
+              </>
             )}
-          >
-            <Icon
-              className={cn(
-                "mt-0.5 h-6 w-6 flex-shrink-0",
-                urgent
-                  ? "text-red-600 dark:text-red-400"
-                  : "text-primary",
-              )}
-            />
-            <div className="flex-1">
-              <h2 className="text-base font-bold leading-tight text-foreground">
-                Who should I call?
-                {urgent && (
-                  <span className="ml-2 rounded-md bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white align-middle">
-                    URGENT
-                  </span>
-                )}
-              </h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Step {stepIndex + 1} of {totalSteps} — AERIS hotline guide
-              </p>
-            </div>
+          </button>
+        </>
+      }
+    >
+      {/* Progress */}
+      <div className="flex items-center gap-1.5" aria-hidden>
+        {GUIDE_STEPS.map((guideStep, index) => (
+          <span
+            key={guideStep.id}
+            className={cn(
+              "h-1.5 flex-1 rounded-full transition-colors",
+              index <= stepIndex ? "bg-aeris-accent" : "bg-aeris-elev",
+            )}
+          />
+        ))}
+      </div>
+
+      <div className="mt-4 flex flex-col gap-4">
+        <div>
+          {urgent && (
+            <span className="aeris-kicker mb-2" data-tone="danger">
+              Urgent
+            </span>
+          )}
+          <h3 className="text-body-lg font-black text-aeris-text">{step.situation}</h3>
+          <p className="mt-1.5 text-body-sm font-semibold text-aeris-ink2">{step.guidance}</p>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          {step.calls.map((call) => (
             <button
+              key={`${call.label}-${call.number}`}
               type="button"
-              onClick={onClose}
-              className="rounded-md p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground"
-              aria-label="Close hotline guide"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          {/* Progress dots */}
-          <div className="flex items-center gap-1.5 px-5 pt-4">
-            {GUIDE_STEPS.map((guideStep, index) => (
-              <span
-                key={guideStep.id}
-                className={cn(
-                  "h-1.5 flex-1 rounded-full transition-colors",
-                  index <= stepIndex ? "bg-primary" : "bg-muted",
-                )}
-              />
-            ))}
-          </div>
-
-          {/* Body */}
-          <div className="space-y-4 px-5 py-4">
-            <div>
-              <h3 className="text-lg font-semibold text-foreground">
-                {step.situation}
-              </h3>
-              <p className="mt-1.5 text-sm text-muted-foreground">
-                {step.guidance}
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              {step.calls.map((call) => (
-                <button
-                  key={`${call.label}-${call.number}`}
-                  type="button"
-                  onClick={() => onCall(call.number)}
-                  aria-label={`Call ${call.label}: ${call.number}`}
-                  className={cn(
-                    "flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors min-h-[56px]",
-                    urgent
-                      ? "border-red-500/40 bg-red-500/5 hover:bg-red-500/10"
-                      : "border-border bg-card hover:border-primary/40 hover:bg-accent",
-                  )}
-                >
-                  <span className="flex flex-col">
-                    <span className="text-sm font-semibold text-foreground">
-                      {call.label}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      Tap to call now
-                    </span>
-                  </span>
-                  <span
-                    className={cn(
-                      "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold text-white",
-                      urgent ? "bg-red-600" : "bg-primary",
-                    )}
-                  >
-                    <Phone className="h-3.5 w-3.5" />
-                    {call.number}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Footer */}
-          <div className="flex items-center gap-2 border-t border-border px-5 py-4">
-            <Button
-              type="button"
-              variant="outline"
-              className="gap-1"
-              onClick={goBack}
-              disabled={isFirst}
-            >
-              <ChevronLeft className="h-4 w-4" />
-              Back
-            </Button>
-            <Button
-              type="button"
-              className="ml-auto flex-1 gap-1 sm:flex-none"
-              onClick={goNext}
-            >
-              {isLast ? (
-                "Done"
-              ) : (
-                <>
-                  Next
-                  <ChevronRight className="h-4 w-4" />
-                </>
+              onClick={() => onCall(call.number)}
+              aria-label={`Call ${call.label}: ${call.number}`}
+              className={cn(
+                "aeris-notice flex min-h-[3.5rem] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-aeris-chip-on",
               )}
-            </Button>
-          </div>
+              data-tone={urgent ? "danger" : "accent"}
+            >
+              <span className="flex min-w-0 flex-col">
+                <span className="text-body-sm font-extrabold text-aeris-text">{call.label}</span>
+                <span className="text-chrome font-semibold text-aeris-muted">Tap to call now</span>
+              </span>
+              <span
+                className={cn(
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-body-sm font-black text-white",
+                  urgent ? "bg-cta-danger" : "bg-cta",
+                )}
+              >
+                <Phone className="h-3.5 w-3.5" aria-hidden />
+                {call.number}
+              </span>
+            </button>
+          ))}
         </div>
       </div>
-    </>
+    </Sheet>
   );
 }

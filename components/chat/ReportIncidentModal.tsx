@@ -9,16 +9,16 @@ import {
   ImagePlus,
   Loader2,
   LocateFixed,
+  Megaphone,
   Search,
+  ShieldCheck,
   X,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { Sheet } from "@/components/ui/sheet";
 import { getAnonymousSessionId } from "@/lib/utils/anonymous-session";
 import { mapInteractionGuard } from "./location-map-guard";
 import aerisAdsBanner from "@/assets/ads_v1_2026.gif";
-import bagyoLogo from "@/assets/Bagyo Logo@5x.png";
 import aerisAgentAvatar from "@/assets/AERIS_char.svg";
 
 /** Draft details detected by AERIS, used to prefill the report form. */
@@ -79,14 +79,14 @@ const TUTORIAL_STEPS: TutorialStep[] = [
 ];
 
 const CATEGORIES = [
-  { value: "flood", label: "Flood", emoji: "🌊", dotColor: "bg-blue-500" },
-  { value: "landslide", label: "Landslide", emoji: "⛰️", dotColor: "bg-amber-700" },
-  { value: "stranded", label: "Stranded / Rescue Needed", emoji: "🆘", dotColor: "bg-orange-500" },
-  { value: "SOS", label: "SOS / Life Threat", emoji: "🚨", dotColor: "bg-red-500" },
-  { value: "infra_damage", label: "Infrastructure Damage", emoji: "🏚️", dotColor: "bg-amber-600" },
-  { value: "power_out", label: "Power Outage", emoji: "⚡", dotColor: "bg-yellow-400" },
-  { value: "road_closed", label: "Road Closed", emoji: "🚧", dotColor: "bg-yellow-500" },
-  { value: "other", label: "Other", emoji: "📍", dotColor: "bg-gray-400" },
+  { value: "flood", label: "Flood", emoji: "🌊", dotColor: "bg-aeris-accent" },
+  { value: "landslide", label: "Landslide", emoji: "⛰️", dotColor: "bg-aeris-warn" },
+  { value: "stranded", label: "Stranded / Rescue Needed", emoji: "🆘", dotColor: "bg-aeris-warm" },
+  { value: "SOS", label: "SOS / Life Threat", emoji: "🚨", dotColor: "bg-aeris-danger" },
+  { value: "infra_damage", label: "Infrastructure Damage", emoji: "🏚️", dotColor: "bg-aeris-warn" },
+  { value: "power_out", label: "Power Outage", emoji: "⚡", dotColor: "bg-aeris-gold" },
+  { value: "road_closed", label: "Road Closed", emoji: "🚧", dotColor: "bg-aeris-gold" },
+  { value: "other", label: "Other", emoji: "📍", dotColor: "bg-aeris-muted" },
 ] as const;
 
 type FormState = {
@@ -814,7 +814,7 @@ export function ReportIncidentModal({
   const sectionTutorialClass = (target: TutorialTarget): string => {
     if (!activeTutorial) return "";
     return highlightTarget === target
-      ? "relative z-10 rounded-xl ring-2 ring-primary ring-offset-4 ring-offset-background shadow-lg transition-all duration-300"
+      ? "relative z-10 rounded-xl ring-2 ring-aeris-accent ring-offset-4 ring-offset-aeris-panel-solid shadow-pop transition-all duration-300"
       : "pointer-events-none select-none opacity-40 blur-[2px] transition-all duration-300";
   };
 
@@ -828,7 +828,7 @@ export function ReportIncidentModal({
 
   const fieldHintClass = (field: ReportFieldHint): string =>
     fieldHint?.field === field
-      ? "rounded-xl ring-2 ring-amber-500 ring-offset-2 ring-offset-background transition-shadow"
+      ? "rounded-xl ring-2 ring-aeris-warm ring-offset-2 ring-offset-aeris-panel-solid transition-shadow"
       : "";
 
   const fieldHintMessage = (field: ReportFieldHint): string | null =>
@@ -966,55 +966,41 @@ export function ReportIncidentModal({
     }
   };
 
+  const skipVerification = () => {
+    setShowVerificationPopup(false);
+    setStatus({
+      tone: "ok",
+      message:
+        "Verification skipped for now. Unverified reports are queued after verified reports (FIFO within each queue).",
+    });
+  };
+
   return (
     <>
-      <div className="fixed inset-0 z-[10000] bg-black/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="fixed inset-0 z-[10001] flex items-center justify-center p-4 pointer-events-none">
-        <div
-          className={cn(
-            "pointer-events-auto flex w-full max-w-lg flex-col overflow-hidden rounded-lg border border-border bg-background shadow-xl",
-            "max-h-[90vh] min-h-0",
-          )}
-          onClick={(event) => event.stopPropagation()}
-        >
-          <div className="border-b border-border px-4 py-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex min-w-0 flex-1 items-center gap-2">
-                <img
-                  src={typeof bagyoLogo === "string" ? bagyoLogo : bagyoLogo.src}
-                  alt="bagyo.app"
-                  className="h-6 w-auto shrink-0 object-contain"
-                />
-                <h2 className="truncate text-lg font-bold leading-tight text-foreground sm:text-xl">
-                  Submit Disaster Report
-                </h2>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="shrink-0"
-                onClick={onClose}
-                aria-label="Close report form"
-              >
-                <X className="h-5 w-5" />
-              </Button>
-            </div>
-            <p className="mt-1 text-xs leading-snug text-muted-foreground sm:text-sm">
-              Public reports are sent to the dashboard as unverified intelligence.
-            </p>
-          </div>
-
+      <Sheet
+        isOpen={isOpen}
+        onClose={onClose}
+        title="Report an incident"
+        subtitle="Public reports reach the dashboard as unverified intelligence."
+        icon={Megaphone}
+        tone="warm"
+        size="md"
+        tall
+        closeLabel="Close report form"
+        bodyClassName="flex flex-col p-0"
+      >
           <form onSubmit={submitReport} className="flex min-h-0 flex-1 flex-col">
             <div className="flex-1 space-y-4 overflow-y-auto p-4">
             <div
               className={cn(
-                "-mx-4 -mt-4 mb-1 overflow-hidden border-b border-border",
+                "-mx-4 -mt-4 mb-1 overflow-hidden border-b border-aeris-border",
                 activeTutorial && "pointer-events-none select-none opacity-40 blur-[2px] transition-all duration-300",
               )}
             >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={typeof aerisAdsBanner === "string" ? aerisAdsBanner : aerisAdsBanner.src}
-                alt="Para sa impormasyon at tulong — disaster information and relief"
+                alt="Para sa impormasyon at tulong: disaster information and relief"
                 className="h-auto w-full object-cover object-center"
               />
             </div>
@@ -1026,7 +1012,7 @@ export function ReportIncidentModal({
                 sectionTutorialClass("category"),
               )}
             >
-              <span className="block text-sm font-medium">Situation type</span>
+              <span className="aeris-label block">Situation type</span>
               <div className="grid grid-cols-2 gap-2">
                 {CATEGORIES.map((category) => {
                   const selected = form.category === category.value;
@@ -1037,11 +1023,10 @@ export function ReportIncidentModal({
                       onClick={() => setForm({ ...form, category: category.value })}
                       aria-pressed={selected}
                       className={cn(
-                        "flex min-h-[3.25rem] items-center gap-2 rounded-lg border px-3 py-2.5 text-left transition-colors",
-                        "bg-muted/40 hover:bg-muted/70 active:scale-[0.98]",
+                        "flex min-h-[3.25rem] items-center gap-2 rounded-[14px] border-[1.5px] px-3 py-2.5 text-left transition-colors active:scale-[0.98]",
                         selected
-                          ? "border-primary bg-primary/10 ring-1 ring-primary/40"
-                          : "border-border",
+                          ? "border-aeris-accent bg-aeris-chip-on shadow-pill"
+                          : "border-aeris-border bg-aeris-panel-solid hover:border-aeris-rim",
                       )}
                     >
                       <span
@@ -1051,7 +1036,7 @@ export function ReportIncidentModal({
                       <span className="shrink-0 text-base leading-none" aria-hidden>
                         {category.emoji}
                       </span>
-                      <span className="text-sm font-semibold leading-tight text-foreground">
+                      <span className="text-body-sm font-extrabold leading-tight text-aeris-text">
                         {category.label}
                       </span>
                     </button>
@@ -1061,7 +1046,7 @@ export function ReportIncidentModal({
               {fieldHintMessage("category") && (
                 <p
                   role="status"
-                  className="flex items-start gap-2 rounded-md border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200"
+                  className="aeris-notice flex items-start gap-2 px-3 py-2 text-body-sm font-bold text-aeris-warn" data-tone="warm"
                 >
                   <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                   <span>{fieldHintMessage("category")}</span>
@@ -1078,21 +1063,20 @@ export function ReportIncidentModal({
               )}
             >
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium">Location</span>
-                <Button
+                <span className="aeris-label block">Location</span>
+                <button
                   type="button"
-                  variant="ghost"
-                  size="sm"
                   onClick={() => void redetectLocation()}
                   disabled={locating || redetecting}
-                  className="h-7 gap-1.5 px-2 text-xs text-muted-foreground"
+                  className="aeris-btn-soft ml-auto min-h-[2.25rem] px-3 text-chrome"
                 >
-                  <LocateFixed className="h-3.5 w-3.5" />
-                  {redetecting ? "Detecting..." : "Auto-detect"}
-                </Button>
+                  <LocateFixed className="h-3.5 w-3.5" aria-hidden />
+                  {redetecting ? "Detecting…" : "Detect my location"}
+                </button>
               </div>
               <div className="flex gap-2">
-                <Input
+                <input
+                  aria-label="Search or edit address"
                   value={locationQuery}
                   onChange={(event) => setLocationQuery(event.target.value)}
                   onKeyDown={(event) => {
@@ -1102,34 +1086,31 @@ export function ReportIncidentModal({
                     }
                   }}
                   placeholder="Search or edit address"
-                  className="flex-1"
+                  className="aeris-input h-11 min-w-0 flex-1 px-3 text-base"
                 />
-                <Button
+                <button
                   type="button"
-                  variant="outline"
                   onClick={() => void searchAndPinLocation()}
                   disabled={searchingLocation}
-                  className="gap-2"
+                  className="aeris-btn-soft"
                 >
-                  <Search className="h-4 w-4" />
-                  {searchingLocation ? "Searching..." : "Search"}
-                </Button>
+                  <Search className="h-4 w-4" aria-hidden />
+                  {searchingLocation ? "Searching…" : "Search"}
+                </button>
               </div>
-              <div className="space-y-2 rounded-md border border-border bg-muted/20 p-2">
+              <div className="aeris-row space-y-2 overflow-hidden p-2">
                 <LocationMapPicker
                   center={form.position ?? DEFAULT_MAP_CENTER}
                   selected={form.position}
                   onSelect={(position) => void pinLocationFromMap(position)}
                 />
-                <p className="text-xs text-muted-foreground">
-                  Drag the map to position the pin over the exact house or building.
+                <p className="px-1 text-chrome font-semibold text-aeris-muted">
+                  Drag the map so the pin sits over the exact house or building.
                 </p>
               </div>
               <div
-                className={cn(
-                  "rounded-md border-2 border-primary/45 bg-primary/[0.07] px-2 py-[5px] text-[10px] leading-tight text-muted-foreground shadow-sm",
-                  "ring-1 ring-primary/20 dark:border-primary/55 dark:bg-primary/15 dark:ring-primary/25",
-                )}
+                className="aeris-notice px-3 py-2 text-chrome font-bold leading-snug text-aeris-ink2"
+                data-tone="accent"
               >
                 {locating
                   ? "Detecting location automatically..."
@@ -1144,7 +1125,7 @@ export function ReportIncidentModal({
               {fieldHintMessage("location") && (
                 <p
                   role="status"
-                  className="flex items-start gap-2 rounded-md border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200"
+                  className="aeris-notice flex items-start gap-2 px-3 py-2 text-body-sm font-bold text-aeris-warn" data-tone="warm"
                 >
                   <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                   <span>{fieldHintMessage("location")}</span>
@@ -1159,7 +1140,7 @@ export function ReportIncidentModal({
                 sectionTutorialClass("photo"),
               )}
             >
-              <span className="block text-sm font-medium">Photo evidence (optional)</span>
+              <span className="aeris-label block">Photo evidence (optional)</span>
               <input
                 ref={photoInputRef}
                 type="file"
@@ -1169,69 +1150,66 @@ export function ReportIncidentModal({
                 onChange={onPhotoSelected}
               />
               {photoPreview ? (
-                <div className="relative w-full overflow-hidden rounded-md border border-border">
+                <div className="aeris-row relative w-full overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={photoPreview}
                     alt="Selected evidence preview"
                     className="max-h-48 w-full object-cover"
                   />
-                  <Button
+                  <button
                     type="button"
-                    variant="destructive"
-                    size="icon"
                     onClick={clearPhoto}
-                    className="absolute right-2 top-2 h-8 w-8"
+                    className="aeris-round absolute right-2 top-2 text-aeris-danger"
                     aria-label="Remove photo"
                   >
-                    <X className="h-4 w-4" />
-                  </Button>
+                    <X className="h-4 w-4" aria-hidden />
+                  </button>
                 </div>
               ) : (
-                <Button
+                <button
                   type="button"
-                  variant="outline"
                   onClick={() => photoInputRef.current?.click()}
                   disabled={photoUploading}
-                  className="w-full gap-2"
+                  className="aeris-btn-soft w-full"
                 >
                   {photoUploading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <ImagePlus className="h-4 w-4" />
                   )}
-                  {photoUploading ? "Uploading..." : "Add photo"}
-                </Button>
+                  {photoUploading ? "Uploading…" : "Add photo"}
+                </button>
               )}
               {photoError && (
-                <p className="text-xs text-red-600 dark:text-red-400">{photoError}</p>
+                <p role="alert" className="text-chrome font-bold text-aeris-danger">{photoError}</p>
               )}
-              <p className="text-[10px] leading-tight text-muted-foreground">
-                Photos help operators verify the situation. Avoid capturing faces or other
-                sensitive details when possible.
+              <p className="text-chrome font-semibold leading-snug text-aeris-muted">
+                Photos help operators verify the situation. Avoid faces and other
+                sensitive details when you can.
               </p>
             </div>
 
             <label
               ref={descriptionSectionRef}
               className={cn(
-                "block space-y-1 text-sm",
+                "block space-y-1.5",
                 fieldHintClass("description"),
                 sectionTutorialClass("description"),
               )}
             >
-              <span className="font-medium">Description</span>
+              <span className="aeris-label block">Description</span>
               <textarea
                 value={form.description}
                 onChange={(event) => setForm({ ...form, description: event.target.value })}
                 maxLength={280}
                 placeholder="What is happening? Include landmarks, urgency, and visible risks."
-                className="min-h-24 w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm"
+                className="aeris-input min-h-24 w-full resize-none px-3 py-2.5 text-base"
               />
               {fieldHintMessage("description") && (
                 <p
                   role="status"
-                  className="flex items-start gap-2 rounded-md border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200"
+                  className="aeris-notice flex items-start gap-2 px-3 py-2 text-body-sm font-bold text-aeris-warn" data-tone="warm"
                 >
                   <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                   <span>{fieldHintMessage("description")}</span>
@@ -1240,22 +1218,20 @@ export function ReportIncidentModal({
             </label>
 
             {submittedReport && !showVerificationPopup && (
-              <div className="rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
-                <p className="text-foreground">
+              <div className="aeris-notice px-3 py-2.5 text-body-sm" data-tone="ok">
+                <p className="font-extrabold text-aeris-text">
                   Report ID: {submittedReport.messageId ?? submittedReport.id}
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Phone verification is optional and can be done later from Report Inbox.
+                <p className="mt-1 text-chrome font-semibold text-aeris-muted">
+                  Phone verification is optional. You can do it later from My reports.
                 </p>
-                <Button
+                <button
                   type="button"
-                  variant="outline"
-                  size="sm"
-                  className="mt-2"
+                  className="aeris-btn-soft mt-2 min-h-[2.25rem] text-chrome"
                   onClick={() => setShowVerificationPopup(true)}
                 >
                   Verify phone (optional)
-                </Button>
+                </button>
               </div>
             )}
             </div>
@@ -1263,42 +1239,35 @@ export function ReportIncidentModal({
             <div
               ref={submitSectionRef}
               className={cn(
-                "shrink-0 border-t border-border bg-background p-4",
+                "shrink-0 border-t border-aeris-border bg-aeris-panel-solid p-4 pb-[max(1rem,env(safe-area-inset-bottom))]",
                 sectionTutorialClass("submit"),
               )}
             >
               {status?.tone === "error" && (
-                <p className="mb-3 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-300">
+                <p role="alert" className="aeris-notice mb-3 px-3 py-2 text-body-sm font-bold text-aeris-danger" data-tone="danger">
                   {status.message}
                 </p>
               )}
 
               <div className="flex gap-2">
-                <Button type="button" variant="outline" className="flex-1" onClick={onClose}>
+                <button type="button" className="aeris-btn-soft flex-1" onClick={onClose}>
                   Close
-                </Button>
-                <Button
+                </button>
+                <button
                   type="submit"
-                  className="group relative isolate flex-1 overflow-hidden border-2 border-yellow-500 bg-[linear-gradient(110deg,#f59e0b,#fbbf24,#f59e0b)] bg-[length:200%_auto] font-bold text-black shadow-[0_4px_16px_-2px_rgba(245,158,11,0.5)] [animation:gradient_3s_ease_infinite] hover:bg-[position:right_center] hover:shadow-[0_6px_22px_-2px_rgba(245,158,11,0.85)] disabled:opacity-60"
+                  className="aeris-btn-warm flex-[2]"
                   disabled={submitting || (locating && !form.position)}
                 >
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute inset-0 bg-[linear-gradient(110deg,transparent,rgba(255,255,255,0.6),transparent)] [animation:gold-wipe_2.8s_ease-in-out_infinite]"
-                  />
-                  <span className="relative z-10">
-                    {submitting ? "Sending..." : locating && !form.position ? "Detecting location..." : "Send report"}
-                  </span>
-                </Button>
+                  {submitting ? "Sending…" : locating && !form.position ? "Detecting location…" : "Send report"}
+                </button>
               </div>
             </div>
           </form>
-        </div>
-      </div>
+      </Sheet>
 
       {/* Guided walkthrough — floating agent avatar + speech bubble. */}
       {activeTutorial && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[10004] flex justify-center px-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]">
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-sheet-top flex justify-center px-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]">
           <div className="flex w-full max-w-lg items-end gap-1 sm:gap-2">
             <img
               src={
@@ -1309,50 +1278,47 @@ export function ReportIncidentModal({
               alt="A.E.R.I.S. agent"
               className="pointer-events-none h-28 w-auto shrink-0 select-none drop-shadow-2xl sm:h-36"
             />
-            <div className="pointer-events-auto relative mb-3 flex-1 rounded-2xl border border-primary/40 bg-background/95 p-4 shadow-2xl backdrop-blur-sm">
+            <div className="panel-glass pointer-events-auto relative mb-3 flex-1 p-4">
               {/* Speech bubble tail pointing to the avatar */}
               <span
                 aria-hidden
-                className="absolute -left-1.5 bottom-6 h-3 w-3 rotate-45 border-b border-l border-primary/40 bg-background/95"
+                className="absolute -left-1.5 bottom-6 h-3 w-3 rotate-45 border-b border-l border-aeris-rim bg-aeris-panel-solid"
               />
               <div className="flex items-start gap-2">
                 <div className="flex-1">
-                  <p className="text-xs font-bold uppercase tracking-wide text-primary">
+                  <p className="aeris-label text-aeris-accent">
                     {activeTutorial.title}
                   </p>
-                  <p className="mt-1 text-sm leading-snug text-foreground">
+                  <p className="mt-1 text-body-sm font-semibold leading-snug text-aeris-text">
                     {activeTutorial.body}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={endTutorial}
-                  className="-mr-1 -mt-1 shrink-0 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                  className="aeris-btn-soft -mr-1 -mt-1 min-h-[2rem] shrink-0 px-2.5 text-chrome"
                 >
                   Skip
                 </button>
               </div>
               <div className="mt-3 flex items-center justify-between gap-2">
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-chrome font-bold text-aeris-muted">
                   {(tutorialStep ?? 0) + 1} of {TUTORIAL_STEPS.length}
                 </span>
                 <div className="flex items-center gap-2">
                   {(tutorialStep ?? 0) > 0 && (
-                    <Button
+                    <button
                       type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 gap-1 px-2 text-xs"
+                      className="aeris-btn-soft min-h-[2.25rem] px-3 text-chrome"
                       onClick={prevTutorialStep}
                     >
-                      <ChevronLeft className="h-3.5 w-3.5" />
+                      <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
                       Back
-                    </Button>
+                    </button>
                   )}
-                  <Button
+                  <button
                     type="button"
-                    size="sm"
-                    className="h-8 gap-1 px-3 text-xs"
+                    className="aeris-btn-cta min-h-[2.25rem] px-3 text-chrome"
                     onClick={nextTutorialStep}
                   >
                     {(tutorialStep ?? 0) >= TUTORIAL_STEPS.length - 1 ? (
@@ -1360,10 +1326,10 @@ export function ReportIncidentModal({
                     ) : (
                       <>
                         Next
-                        <ChevronRight className="h-3.5 w-3.5" />
+                        <ChevronRight className="h-3.5 w-3.5" aria-hidden />
                       </>
                     )}
-                  </Button>
+                  </button>
                 </div>
               </div>
             </div>
@@ -1371,92 +1337,77 @@ export function ReportIncidentModal({
         </div>
       )}
 
-      {submittedReport && showVerificationPopup && (
-        <>
-          <div className="fixed inset-0 z-[10002] bg-black/45" />
-          <div className="fixed inset-0 z-[10003] flex items-center justify-center p-4 pointer-events-none">
-            <div
-              className="pointer-events-auto w-full max-w-md rounded-lg border border-border bg-background shadow-xl"
-              onClick={(event) => event.stopPropagation()}
+      <Sheet
+        isOpen={Boolean(submittedReport && showVerificationPopup)}
+        onClose={skipVerification}
+        layer="top"
+        size="sm"
+        title="Verify your mobile number"
+        subtitle={submittedReport ? `Message ID: ${submittedReport.messageId ?? submittedReport.id}` : undefined}
+        icon={ShieldCheck}
+        closeLabel="Verify later"
+        footer={
+          <button type="button" className="aeris-btn-soft ml-auto" onClick={skipVerification}>
+            Verify later
+          </button>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <p className="text-body-sm font-semibold text-aeris-ink2">
+            Optional: verifying your number helps operators prioritise your report.
+          </p>
+          <p className="aeris-notice px-3 py-2 text-chrome font-bold text-aeris-warn" data-tone="warm">
+            Skip this in an emergency. Unverified reports still appear on the dashboard.
+          </p>
+          <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
+            <input
+              type="tel"
+              aria-label="PH mobile number"
+              placeholder="PH mobile number"
+              value={phoneNumber}
+              onChange={(event) => setPhoneNumber(event.target.value)}
+              className="aeris-input h-11 px-3 text-base"
+            />
+            <button
+              type="button"
+              className="aeris-btn-soft"
+              onClick={() => void requestOtp()}
+              disabled={requestingOtp || !isPhoneNumberReady}
             >
-              <div className="border-b border-border px-4 py-3">
-                <h3 className="text-base font-semibold text-foreground">Verify mobile number</h3>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Message ID: {submittedReport.messageId ?? submittedReport.id}
-                </p>
-              </div>
-              <div className="space-y-3 p-4">
-                <p className="text-sm text-muted-foreground">
-                  Optional: verify your mobile number to help operators prioritize your report.
-                </p>
-                <div className="rounded-md border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
-                  You can skip this step during an emergency. Unverified reports still appear on the dashboard.
-                </div>
-                <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
-                  <Input
-                    type="tel"
-                    placeholder="PH mobile number"
-                    value={phoneNumber}
-                    onChange={(event) => setPhoneNumber(event.target.value)}
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => void requestOtp()}
-                    disabled={requestingOtp || !isPhoneNumberReady}
-                  >
-                    {requestingOtp ? "Sending..." : "Send OTP"}
-                  </Button>
-                </div>
-                <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
-                  <Input
-                    inputMode="numeric"
-                    maxLength={6}
-                    placeholder="6-digit OTP"
-                    value={otpCode}
-                    onChange={(event) => setOtpCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-                  />
-                  <Button
-                    type="button"
-                    onClick={() => void verifyOtp()}
-                    disabled={verifyingOtp || otpCode.length !== 6 || !isPhoneNumberReady}
-                  >
-                    {verifyingOtp ? "Verifying..." : "Verify now"}
-                  </Button>
-                </div>
-                {otpStatus && (
-                  <p
-                    className={cn(
-                      "rounded-md border px-3 py-2 text-xs",
-                      otpStatus.tone === "ok"
-                        ? "border-green-500/30 bg-green-500/10 text-green-700 dark:text-green-300"
-                        : "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300",
-                    )}
-                  >
-                    {otpStatus.message}
-                  </p>
-                )}
-                <div className="flex justify-end">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => {
-                      setShowVerificationPopup(false);
-                      setStatus({
-                        tone: "ok",
-                        message:
-                          "Verification skipped for now. Unverified reports are queued after verified reports (FIFO within each queue).",
-                      });
-                    }}
-                  >
-                    Verify later
-                  </Button>
-                </div>
-              </div>
-            </div>
+              {requestingOtp ? "Sending…" : "Send code"}
+            </button>
           </div>
-        </>
-      )}
+          <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
+            <input
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              aria-label="6-digit code"
+              maxLength={6}
+              placeholder="6-digit code"
+              value={otpCode}
+              onChange={(event) => setOtpCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+              className="aeris-input h-11 px-3 text-base tabular-nums tracking-widest"
+            />
+            <button
+              type="button"
+              className="aeris-btn-cta"
+              onClick={() => void verifyOtp()}
+              disabled={verifyingOtp || otpCode.length !== 6 || !isPhoneNumberReady}
+            >
+              {verifyingOtp ? "Verifying…" : "Verify now"}
+            </button>
+          </div>
+          {otpStatus && (
+            <p
+              role="status"
+              className="aeris-notice px-3 py-2 text-chrome font-bold text-aeris-text"
+              data-tone={otpStatus.tone === "ok" ? "ok" : "danger"}
+            >
+              {otpStatus.message}
+            </p>
+          )}
+        </div>
+      </Sheet>
     </>
   );
 }

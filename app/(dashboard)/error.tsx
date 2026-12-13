@@ -19,19 +19,20 @@ export default function ChatError({
   }, [error])
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center text-foreground">
-      <h2 className="text-lg font-semibold">Something went wrong</h2>
-      <p className="max-w-sm text-sm text-muted-foreground">
-        The chat hit an unexpected error. Your connection is fine — you can try
-        again. For a life-threatening emergency, call your local hotline
-        directly.
-      </p>
-      <button
-        onClick={reset}
-        className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-      >
-        Try again
-      </button>
+    <div className="flex h-app flex-col items-center justify-center bg-sky px-6">
+      <div className="panel-glass flex w-full max-w-sm flex-col items-center gap-3 rounded-[24px] p-6 text-center">
+        <h2 className="text-body-lg font-black text-aeris-text">Something went wrong</h2>
+        <p className="text-body-sm font-semibold text-aeris-ink2">
+          The chat hit an unexpected error. You can try again. For a
+          life-threatening emergency, call 911 or your local hotline directly.
+        </p>
+        <button onClick={reset} className="aeris-btn-cta mt-1 w-full">
+          Try again
+        </button>
+        <a href="tel:911" className="aeris-btn-danger w-full">
+          Call 911
+        </a>
+      </div>
     </div>
   )
 }

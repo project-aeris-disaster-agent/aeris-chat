@@ -1,9 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { LogOut, RefreshCw, ShieldCheck, Trash2, Trophy, X } from "lucide-react";
-import bagyoLogo from "@/assets/Bagyo Logo@5x.png";
+import { Inbox, LogOut, RefreshCw, ShieldCheck, Trash2, Trophy } from "lucide-react";
+import { Sheet } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { getAnonymousSessionId } from "@/lib/utils/anonymous-session";
 import { useUserProfile } from "@/contexts/ProfileContext";
@@ -150,37 +149,17 @@ export function ReportInboxModal({ isOpen, onClose, refreshKey = 0 }: ReportInbo
   if (!isOpen) return null;
 
   return (
-    <>
-      <div className="fixed inset-0 z-[10000] bg-black/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="fixed inset-0 z-[10001] flex items-center justify-center p-4 pointer-events-none">
-        <div
-          className={cn(
-            "pointer-events-auto flex w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-border bg-background shadow-xl",
-            "max-h-[90vh] animate-in fade-in-0 zoom-in-95 duration-200",
-          )}
-          onClick={(event) => event.stopPropagation()}
-        >
-          <div className="flex items-center justify-between border-b border-border p-4 md:p-6">
-            <div className="flex min-w-0 flex-1 items-center gap-2.5">
-              <Image
-                src={bagyoLogo}
-                alt="bagyo.app"
-                width={600}
-                height={180}
-                className="h-8 w-auto shrink-0 object-contain md:h-9"
-              />
-              <div className="min-w-0">
-                <h2 className="text-xl font-bold leading-tight text-foreground md:text-2xl">Profile &amp; Reports</h2>
-                <p className="text-sm text-muted-foreground">
-                  Your AERIS profile, XP, and reports sent from this browser.
-                </p>
-              </div>
-            </div>
-            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close report inbox">
-              <X className="h-5 w-5" />
-            </Button>
-          </div>
-
+    <Sheet
+      isOpen={isOpen}
+      onClose={onClose}
+      title="My profile and reports"
+      subtitle="Your AERIS profile, XP and the reports sent from this browser."
+      icon={Inbox}
+      size="lg"
+      tall
+      closeLabel="Close report inbox"
+      bodyClassName="flex flex-col p-0"
+    >
           {privyEnabled ? (
             <ProfilePanel
               profile={profile}
@@ -192,32 +171,28 @@ export function ReportInboxModal({ isOpen, onClose, refreshKey = 0 }: ReportInbo
             />
           ) : null}
 
-          <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 md:px-6">
-            <p className="text-sm text-muted-foreground">
+          <div className="flex items-center justify-between gap-3 border-b border-aeris-border px-4 py-2.5">
+            <p className="aeris-label">
               {loading ? "Loading reports..." : `${reports.length} report${reports.length === 1 ? "" : "s"}`}
             </p>
-            <Button type="button" variant="outline" size="sm" onClick={() => void loadReports()} disabled={loading}>
-              <RefreshCw className={cn("mr-2 h-4 w-4", loading && "animate-spin")} />
+            <button type="button" className="aeris-btn-soft min-h-[2.25rem] text-chrome" onClick={() => void loadReports()} disabled={loading}>
+              <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} aria-hidden />
               Refresh
-            </Button>
+            </button>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
+          <div className="min-h-0 flex-1 overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             {status && (
               <p
-                className={cn(
-                  "mb-4 rounded-md border px-3 py-2 text-sm",
-                  status.tone === "ok"
-                    ? "border-green-500/30 bg-green-500/10 text-green-700 dark:text-green-300"
-                    : "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300",
-                )}
+                className="aeris-notice mb-4 px-3 py-2 text-body-sm font-bold text-aeris-text"
+                data-tone={status.tone === "ok" ? "ok" : "danger"}
               >
                 {status.message}
               </p>
             )}
 
             {!loading && reports.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-border p-8 text-center">
+              <div className="rounded-[14px] border-2 border-dashed border-aeris-rim bg-aeris-chip-on/50 p-8 text-center">
                 <p className="font-medium text-foreground">No reports yet</p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Submitted reports from this browser will appear here.
@@ -226,17 +201,17 @@ export function ReportInboxModal({ isOpen, onClose, refreshKey = 0 }: ReportInbo
             ) : (
               <div className="space-y-3">
                 {reports.map((report) => (
-                  <article key={report.id} className="rounded-lg border border-border bg-card p-4">
+                  <article key={report.id} className="aeris-row p-4">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+                          <span className="aeris-kicker">
                             {CATEGORY_LABELS[report.category] ?? report.category}
                           </span>
-                          <span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
+                          <span className="rounded-full bg-aeris-elev px-2.5 py-1 text-chrome font-bold text-aeris-ink2">
                             {report.verificationStatus ?? "unverified"}
                           </span>
-                          <span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
+                          <span className="rounded-full bg-aeris-elev px-2.5 py-1 text-chrome font-bold text-aeris-ink2">
                             mint: {report.onchain?.mint?.status ?? "not_started"}
                           </span>
                         </div>
@@ -292,26 +267,22 @@ export function ReportInboxModal({ isOpen, onClose, refreshKey = 0 }: ReportInbo
                           </p>
                         )}
                       </div>
-                      <Button
+                      <button
                         type="button"
-                        variant="destructive"
-                        size="sm"
                         onClick={() => void deleteReport(report)}
                         disabled={deletingId === report.id}
-                        className="shrink-0"
+                        className="aeris-btn-soft min-h-[2.25rem] shrink-0 text-chrome hover:!bg-aeris-red-bg hover:!text-aeris-danger"
                       >
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        {deletingId === report.id ? "Deleting..." : "Delete"}
-                      </Button>
+                        <Trash2 className="h-4 w-4" aria-hidden />
+                        {deletingId === report.id ? "Deleting…" : "Delete"}
+                      </button>
                     </div>
                   </article>
                 ))}
               </div>
             )}
           </div>
-        </div>
-      </div>
-    </>
+    </Sheet>
   );
 }
 
@@ -335,14 +306,14 @@ function ProfilePanel({
   if (!ready) {
     return (
       <div className="border-b border-border px-4 py-4 md:px-6">
-        <div className="h-12 w-full animate-pulse rounded-lg bg-muted" aria-hidden />
+        <div className="aeris-skeleton h-12 w-full" aria-hidden />
       </div>
     );
   }
 
   if (!authenticated) {
     return (
-      <div className="border-b border-border bg-muted/30 px-4 py-4 md:px-6">
+      <div className="border-b border-aeris-border bg-aeris-chip-on/60 px-4 py-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <div className="rounded-full bg-primary/10 p-2 text-primary">
@@ -355,8 +326,8 @@ function ProfilePanel({
               </p>
             </div>
           </div>
-          <Button type="button" onClick={onLogin} className="shrink-0">
-            <ShieldCheck className="mr-2 h-4 w-4" />
+          <Button type="button" onClick={onLogin} className="aeris-btn-cta shrink-0 text-chrome">
+            <ShieldCheck className="h-4 w-4" aria-hidden />
             Sign in with Privy
           </Button>
         </div>
@@ -367,7 +338,7 @@ function ProfilePanel({
   if (loading && !profile) {
     return (
       <div className="border-b border-border px-4 py-4 md:px-6">
-        <div className="h-12 w-full animate-pulse rounded-lg bg-muted" aria-hidden />
+        <div className="aeris-skeleton h-12 w-full" aria-hidden />
       </div>
     );
   }
@@ -388,10 +359,10 @@ function ProfilePanel({
   const pct = progress.isMax ? 100 : Math.round(progress.ratio * 100);
 
   return (
-    <div className="border-b border-border bg-muted/20 px-4 py-4 md:px-6">
+    <div className="border-b border-aeris-border bg-aeris-chip-on/60 px-4 py-4">
       <div className="flex items-center gap-4">
-        <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/70 text-white shadow-sm">
-          <span className="text-[10px] font-medium uppercase leading-none opacity-80">Lvl</span>
+        <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-[14px] bg-cta text-white shadow-cta">
+          <span className="text-chrome font-black uppercase leading-none opacity-85">Lvl</span>
           <span className="text-xl font-bold leading-none">{profile.level}</span>
         </div>
 
@@ -405,8 +376,8 @@ function ProfilePanel({
           </div>
 
           <div className="mt-2 flex items-center gap-2">
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-border">
-              <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-aeris-elev">
+              <div className="h-full rounded-full bg-aeris-gold transition-all" style={{ width: `${pct}%` }} />
             </div>
             <span className="shrink-0 text-xs font-medium text-muted-foreground">
               {progress.isMax
