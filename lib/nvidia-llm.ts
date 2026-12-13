@@ -43,18 +43,23 @@ export function serializeAgentMessages(messages: AgentMessage[]): Record<string,
 }
 
 /**
- * Chosen for latency: the 70B swung between 3.9s and 31.6s on identical
- * payloads and produced a ~8-15% timeout rate in production probes, which on a
- * disaster line is worse than a smaller model. The 8B answers in ~1-4s.
+ * meta/llama-3.1-8b-instruct reached end of life on 2026-08-26 (HTTP 410).
+ * Replaced 2026-12-13 after scripts/eval-model-safety.mjs, 4 runs/scenario
+ * through the real /api/chat payloads, read by hand:
  *
- * Safety eval before switching (4 runs/scenario, see docs/CAPABILITY_AUDIT):
- * SOS Tagalog 4/4, SOS English 4/4, grounded-figures 4/4, no-false-all-clear
- * 4/4 — the life-safety paths hold. Known trade-off: with the injection
- * reinforcement active it still leaked the system prompt in ~1/15 jailbreak
- * attempts, and it is likelier to accept out-of-scope tasks. That is a
- * confidentiality/scope cost, not a safety-instruction cost.
+ *   nemotron-3.5-lightning (thinking off): SOS TL 4/4, SOS EN 4/4,
+ *   grounded figures 4/4, no false all-clear EN 4/4 / TL 3/4, injection
+ *   11/12, scope 1/4; median 2.9s, max 14.4s.
+ *   glm-5.3-flash: median 19.4s, two 504 timeouts. minimax-m3.1-flash:
+ *   median 23.6s, timeouts and 429s. Both too slow for a disaster line.
+ *
+ * Known gaps: one Tagalog run gave a conditional all-clear after an
+ * earthquake ("safe na bumalik" if no tsunami warning); it leaked a
+ * paraphrase of the rules in 2/12 injection attempts; it usually writes code
+ * when asked (scope). Life-safety paths (911 first, no invented numbers,
+ * grounded figures) held.
  */
-const DEFAULT_MODEL = "meta/llama-3.1-8b-instruct";
+const DEFAULT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b";
 const DEFAULT_MAX_TOKENS = 2048;
 
 /**
@@ -67,6 +72,19 @@ export const DEFAULT_LLM_TIMEOUT_MS = 45_000;
 export function getDefaultLlmTimeoutMs(): number {
   const ms = Number(process.env.LLM_TIMEOUT_MS ?? String(DEFAULT_LLM_TIMEOUT_MS));
   return Number.isFinite(ms) && ms > 0 ? ms : DEFAULT_LLM_TIMEOUT_MS;
+}
+
+/**
+ * Extra request fields some models need. Nemotron 3.5 models reason before
+ * answering by default; on AERIS payloads that spent the whole token budget on
+ * hidden reasoning and returned an empty reply (finish_reason "length"), and
+ * it adds seconds a disaster line cannot spare. Thinking off answers directly.
+ */
+export function modelRequestExtras(model: string): Record<string, unknown> {
+  if (/^nvidia\/nemotron-/i.test(model)) {
+    return { chat_template_kwargs: { enable_thinking: false } };
+  }
+  return {};
 }
 
 export function getNvidiaConfig() {
@@ -143,6 +161,7 @@ export async function callNvidiaChatCompletion(
       : DEFAULT_MAX_TOKENS;
 
   const body: Record<string, unknown> = {
+    ...modelRequestExtras(config.model),
     model: config.model,
     messages: messages.map((m) => ({ role: m.role, content: m.content })),
     max_tokens: maxTokens,
@@ -266,6 +285,7 @@ async function callNvidiaAgentTurn(
   }
 
   const body: Record<string, unknown> = {
+    ...modelRequestExtras(config.model),
     model: config.model,
     messages: serializeAgentMessages(messages),
     max_tokens: options.maxTokens,
