@@ -15,7 +15,8 @@
     "smoke:weather-intent": "npx tsx scripts/test-weather-intent.ts",
     "smoke:hazard-intent": "npx tsx scripts/test-hazard-intent.ts",
     "smoke:signal-claims": "npx tsx scripts/test-signal-claims.ts",
-    "smoke:emergency": "npx tsx scripts/test-emergency.ts"
+    "smoke:emergency": "npx tsx scripts/test-emergency.ts",
+    "smoke:source-note": "npx tsx scripts/test-source-note.ts"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",

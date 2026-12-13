@@ -1,8 +1,11 @@
 // MAP rather than SEARCH: SEARCH ignores the eventtype filter server-side and
 // truncates at 100 events (verified 2026-08-04), so an active PH storm can fall
-// off the end. MAP honours `eventtypes` and returns the full current set.
+// off the end. MAP returns the full current set.
+// The parameter is `eventtype` (singular): GDACS started rejecting the old
+// `eventtypes` with HTTP 400 "Eventtype is required" (seen 2026-12-13), which
+// silently emptied the cyclone feed.
 const GDACS_EVENT_LIST_URL =
-  "https://www.gdacs.org/gdacsapi/api/events/geteventlist/MAP?eventtypes=TC";
+  "https://www.gdacs.org/gdacsapi/api/events/geteventlist/MAP?eventtype=TC";
 const FETCH_TIMEOUT_MS = 8000;
 const FORECAST_WINDOW_DAYS = 7;
 

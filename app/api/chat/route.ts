@@ -9,6 +9,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { AUTH_DISABLED } from '@/lib/config'
 import { runAgentLoop } from '@/lib/chat/agent-loop'
+import { applySourceNote } from '@/lib/chat/source-note'
 import {
   formatLocationContextBlock,
   makePhDefaultLocation,
@@ -416,10 +417,15 @@ export async function POST(request: NextRequest) {
     const controller = new AbortController()
     const timeoutId = setTimeout(() => controller.abort(), getDefaultLlmTimeoutMs())
 
+    // Which live-data tools the model called on the tool path; the source
+    // line names only these.
+    const toolsUsed = new Set<string>()
+
     try {
       let aiMessage: string
 
       if (weatherIntent.match && hasUsableWeatherData) {
+        console.info(`[chat] weather prefetch path (${weatherIntent.signals.join(', ')})`)
         // Prefetch path: LIVE_CONTEXT already holds the data the model needs,
         // so answer directly without tools. This is the reliable common path
         // and avoids weaker models leaking tool-call JSON as text.
@@ -427,13 +433,16 @@ export async function POST(request: NextRequest) {
           signal: controller.signal,
         })
       } else if (weatherIntent.match) {
+        console.info(`[chat] weather tool path (${weatherIntent.signals.join(', ')})`)
         // Prefetch could not gather usable data (e.g. no location). Let the
         // model use tools to try fetching what it needs.
         aiMessage = await runAgentLoop(finalMessages, {
           signal: controller.signal,
           tools: WEATHER_AGENT_TOOLS,
-          runTool: (name, args) =>
-            runWeatherTool(name, args, { userLocation: resolvedLocation }),
+          runTool: (name, args) => {
+            toolsUsed.add(name)
+            return runWeatherTool(name, args, { userLocation: resolvedLocation })
+          },
         })
       } else {
         aiMessage = await callNvidiaChatCompletion(finalMessages as NvidiaChatMessage[], {
@@ -483,6 +492,18 @@ export async function POST(request: NextRequest) {
         console.warn(`[guardrails] internal identifier leaked for session ${sessionId}`)
         aiMessage = identifierCheck.text
       }
+
+      // Replace any footer the model wrote with one line naming the live
+      // sources this answer actually used (none: no line at all).
+      aiMessage = applySourceNote(aiMessage, {
+        forecast:
+          Boolean(liveContext?.forecast?.available) || toolsUsed.has('get_weather_forecast'),
+        cyclones:
+          Boolean(liveContext?.cyclones?.available) || toolsUsed.has('get_active_typhoons'),
+        news:
+          Boolean(hazardNews?.available && hazardNews.items.length > 0) ||
+          toolsUsed.has('get_hazard_news'),
+      })
 
       // Moderate model output before returning it to the user.
       const outputVerdict = await moderateOutput(aiMessage)

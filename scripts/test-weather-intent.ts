@@ -76,6 +76,36 @@ const cases: Case[] = [
     input: "hello aeris",
     expect: (r) => !r.match,
   },
+  {
+    name: "temperature and wind right now is forecast intent",
+    input: "What's the temperature and wind right now?",
+    expect: (r) => r.match && r.kind === "forecast",
+  },
+  {
+    name: "heat index is forecast intent",
+    input: "how hot is it, what's the heat index?",
+    expect: (r) => r.match && r.kind === "forecast",
+  },
+  {
+    name: "Taglish mainit is forecast intent",
+    input: "ang init dito, mahangin ba mamaya?",
+    expect: (r) => r.match && r.kind === "forecast",
+  },
+  {
+    name: "humidity tonight is forecast intent",
+    input: "is it humid tonight in Cebu?",
+    expect: (r) => r.match && r.kind === "forecast",
+  },
+  {
+    name: "hotline is not weather intent",
+    input: "give me the hotline numbers",
+    expect: (r) => !r.match,
+  },
+  {
+    name: "a limit or a shot is not weather intent",
+    input: "is there a limit on how many reports I can file? I took a shot of it",
+    expect: (r) => !r.match,
+  },
 ];
 
 for (const testCase of cases) {

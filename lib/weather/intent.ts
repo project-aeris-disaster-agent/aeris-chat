@@ -24,6 +24,50 @@ const FORECAST_CONDITION_KEYWORDS = [
   "amihan",
 ];
 
+/**
+ * Current-conditions words: temperature, heat, wind, sky. Matched as whole
+ * words only, because short words like "hot", "init" (heat) and "wind" would
+ * otherwise hit "shot", "limit" or "rewind". Without these, "what's the
+ * temperature and wind right now?" got no live data and the model answered
+ * with made-up figures.
+ */
+const CURRENT_CONDITION_WORDS = [
+  "temperature",
+  "temperatures",
+  "temp",
+  "degrees",
+  "celsius",
+  "heat",
+  "heat index",
+  "hot",
+  "humid",
+  "humidity",
+  "wind",
+  "winds",
+  "windy",
+  "gust",
+  "gusts",
+  "cold",
+  "cloudy",
+  "sunny",
+  "uv",
+  "thunder",
+  "lightning",
+  // Filipino / Taglish
+  "init",
+  "mainit",
+  "alinsangan",
+  "maalinsangan",
+  "hangin",
+  "mahangin",
+  "malamig",
+  "ginaw",
+  "maulap",
+  "maaraw",
+  "kidlat",
+  "kulog",
+];
+
 const FORECAST_TIME_KEYWORDS = [
   "tomorrow",
   "bukas",
@@ -34,6 +78,13 @@ const FORECAST_TIME_KEYWORDS = [
   "later today",
   "today",
   "ngayon",
+  "right now",
+  "tonight",
+  "this afternoon",
+  "this morning",
+  "this weekend",
+  "ngayong gabi",
+  "mamayang gabi",
 ];
 
 const TYPHOON_KEYWORDS = [
@@ -70,6 +121,10 @@ function findKeyword(message: string, keywords: string[]): string | undefined {
   return keywords.find((kw) => message.includes(` ${kw} `) || message.includes(`${kw} `));
 }
 
+function findWholeWord(message: string, words: string[]): string | undefined {
+  return words.find((word) => message.includes(` ${word} `));
+}
+
 export function detectWeatherIntent(rawMessage: string): WeatherIntentMatch {
   const message = normalizeMessage(rawMessage);
   const signals: string[] = [];
@@ -87,7 +142,9 @@ export function detectWeatherIntent(rawMessage: string): WeatherIntentMatch {
   }
 
   const typhoonHit = findKeyword(message, TYPHOON_KEYWORDS);
-  const conditionHit = findKeyword(message, FORECAST_CONDITION_KEYWORDS);
+  const conditionHit =
+    findKeyword(message, FORECAST_CONDITION_KEYWORDS) ??
+    findWholeWord(message, CURRENT_CONDITION_WORDS);
   const timeHit = findKeyword(message, FORECAST_TIME_KEYWORDS);
   const forecastHit = conditionHit || (timeHit && !typhoonHit);
 
