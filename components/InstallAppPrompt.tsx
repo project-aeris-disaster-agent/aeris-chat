@@ -122,47 +122,47 @@ export function InstallAppPrompt() {
       role="dialog"
       aria-labelledby={titleId}
       aria-describedby={descId}
-      className="fixed inset-x-0 bottom-0 z-[95] border-t border-border bg-card/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-lg backdrop-blur-sm"
+      className="fixed inset-x-0 bottom-0 z-chrome px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
-      <div className="mx-auto flex max-w-lg gap-3">
+      <div className="panel-glass mx-auto flex max-w-lg gap-3 p-3.5">
         <Image
           src="/icons/icon-192.png"
           alt=""
           width={48}
           height={48}
-          className="h-12 w-12 shrink-0 rounded-xl object-contain"
+          className="h-12 w-12 shrink-0 rounded-[14px] object-contain shadow-pill"
           aria-hidden
         />
         <div className="min-w-0 flex-1">
-          <p id={titleId} className="text-sm font-semibold text-foreground">
+          <p id={titleId} className="text-body-sm font-black text-aeris-text">
             {title}
           </p>
-          <p id={descId} className="mt-0.5 text-xs text-muted-foreground leading-snug">
+          <p id={descId} className="mt-0.5 text-chrome font-semibold leading-snug text-aeris-ink2">
             {mode === 'open' ? (
               <>
                 Aeris is on your home screen. Open the{' '}
-                <strong className="font-medium text-foreground">Aeris</strong> shortcut
+                <strong className="font-extrabold text-aeris-text">Aeris</strong> shortcut
                 from your home screen instead of the browser.
               </>
             ) : inApp && ios ? (
               <>
-                Open this page in <strong className="font-medium text-foreground">Safari</strong>,
+                Open this page in <strong className="font-extrabold text-aeris-text">Safari</strong>,
                 then use Share → Add to Home Screen.
               </>
             ) : ios ? (
               <>
                 Tap <Share className="inline h-3.5 w-3.5 align-text-bottom" aria-hidden />{' '}
-                <strong className="font-medium text-foreground">Share</strong>, then{' '}
-                <strong className="font-medium text-foreground">Add to Home Screen</strong>.
+                <strong className="font-extrabold text-aeris-text">Share</strong>, then{' '}
+                <strong className="font-extrabold text-aeris-text">Add to Home Screen</strong>.
               </>
             ) : canNativeInstall ? (
-              'Install a shortcut that opens Aeris like an app — no app store required.'
+              'Install a shortcut that opens AERIS like an app. No app store needed.'
             ) : (
               <>
                 Open the browser menu (
-                <span className="font-medium text-foreground">⋮</span>) and choose{' '}
-                <strong className="font-medium text-foreground">Install app</strong> or{' '}
-                <strong className="font-medium text-foreground">Add to Home screen</strong>.
+                <span className="font-extrabold text-aeris-text">⋮</span>) and choose{' '}
+                <strong className="font-extrabold text-aeris-text">Install app</strong> or{' '}
+                <strong className="font-extrabold text-aeris-text">Add to Home screen</strong>.
               </>
             )}
           </p>
@@ -170,7 +170,7 @@ export function InstallAppPrompt() {
             <Button
               type="button"
               size="sm"
-              className="mt-2 h-8 gap-1.5"
+              className="aeris-btn-cta mt-2 min-h-[2.25rem] text-chrome"
               onClick={handleOpenApp}
             >
               <ExternalLink className="h-3.5 w-3.5" aria-hidden />
@@ -181,12 +181,12 @@ export function InstallAppPrompt() {
               <Button
                 type="button"
                 size="sm"
-                className="mt-2 h-9 w-full gap-1.5 font-semibold"
+                className="aeris-btn-cta mt-2 w-full text-body-sm"
                 disabled={installing}
                 onClick={handleInstall}
               >
                 <Download className="h-4 w-4" aria-hidden />
-                {installing ? 'Installing…' : 'Install app — one tap'}
+                {installing ? 'Installing…' : 'Install app'}
               </Button>
             )
           )}
@@ -195,7 +195,7 @@ export function InstallAppPrompt() {
           type="button"
           variant="ghost"
           size="icon"
-          className="h-8 w-8 shrink-0 text-muted-foreground"
+          className="aeris-round shrink-0"
           aria-label={mode === 'open' ? 'Dismiss open app prompt' : 'Dismiss install prompt'}
           onClick={handleDismiss}
         >

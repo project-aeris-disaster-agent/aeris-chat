@@ -338,50 +338,47 @@ export function IncidentDraftCard({
     }
   };
 
-  const severityClass =
-    draft.suggestedSeverity === "critical" || draft.urgent
-      ? "border-red-500/70 bg-red-500/10"
-      : draft.suggestedSeverity === "high"
-        ? "border-orange-500/60 bg-orange-500/10"
-        : "border-yellow-500/50 bg-yellow-500/10";
+  const severityTone =
+    draft.suggestedSeverity === "critical" || draft.urgent ? "danger" : "warm";
 
   return (
     <div
-      className={`my-2 max-w-3xl rounded-lg border-2 ${severityClass} p-4 text-black dark:text-white`}
+      className="aeris-notice my-2 max-w-3xl p-4 text-aeris-text"
+      data-tone={severityTone}
       role="region"
       aria-label="AERIS proposed incident report"
     >
       <div className="flex items-start gap-2">
         <AlertTriangle
           className={`mt-0.5 h-5 w-5 flex-shrink-0 ${
-            draft.urgent ? "text-red-600 dark:text-red-400" : "text-yellow-600 dark:text-yellow-400"
+            draft.urgent ? "text-aeris-danger" : "text-aeris-warn"
           }`}
         />
         <div className="flex-1">
-          <p className="text-sm font-semibold uppercase tracking-wide">
+          <p className="aeris-label text-aeris-text">
             AERIS detected a possible incident
             {draft.urgent && (
-              <span className="ml-2 rounded-md bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                URGENT
+              <span className="aeris-kicker ml-2 px-2 py-0.5" data-tone="danger">
+                Urgent
               </span>
             )}
           </p>
-          <p className="mt-0.5 text-xs opacity-70">
+          <p className="mt-0.5 text-chrome font-semibold text-aeris-muted">
             Severity: {draft.suggestedSeverity} · Confidence: {(draft.confidence * 100).toFixed(0)}%
           </p>
         </div>
       </div>
 
-      <div className="mt-3 space-y-3 text-sm">
+      <div className="mt-3 space-y-3 text-body-sm font-semibold">
         {editing ? (
           <>
             <label className="block">
-              <span className="text-xs font-semibold opacity-80">Category</span>
+              <span className="aeris-label">Category</span>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as DraftCategory)}
                 disabled={isTerminalOrBusy}
-                className="mt-1 block w-full rounded-md border border-black/20 bg-white/70 px-2 py-1.5 text-sm dark:border-white/20 dark:bg-black/40"
+                className="aeris-input mt-1 block w-full px-3 py-2 text-base"
               >
                 {DRAFT_CATEGORIES.map((value) => (
                   <option key={value} value={value}>
@@ -391,17 +388,17 @@ export function IncidentDraftCard({
               </select>
             </label>
             <label className="block">
-              <span className="text-xs font-semibold opacity-80">Description</span>
+              <span className="aeris-label">Description</span>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 disabled={isTerminalOrBusy}
                 rows={3}
-                className="mt-1 block w-full rounded-md border border-black/20 bg-white/70 px-2 py-1.5 text-sm dark:border-white/20 dark:bg-black/40"
+                className="aeris-input mt-1 block w-full px-3 py-2 text-base"
               />
             </label>
             <label className="block">
-              <span className="text-xs font-semibold opacity-80">Location hint (optional)</span>
+              <span className="aeris-label">Location hint (optional)</span>
               <Input
                 value={locationHint}
                 onChange={(e) => setLocationHint(e.target.value)}
@@ -417,7 +414,7 @@ export function IncidentDraftCard({
               <span className="font-semibold">{CATEGORY_LABELS[category]}</span> · {description}
             </p>
             {locationHint && (
-              <p className="flex items-center gap-1 text-xs opacity-80">
+              <p className="flex items-center gap-1 text-chrome font-bold text-aeris-ink2">
                 <MapPin className="h-3 w-3" />
                 {locationHint}
               </p>
@@ -427,35 +424,33 @@ export function IncidentDraftCard({
       </div>
 
       {status.kind === "error" && (
-        <p className="mt-3 rounded-md bg-red-500/15 px-2 py-1.5 text-xs text-red-700 dark:text-red-300">
+        <p role="alert" className="mt-3 rounded-[10px] bg-aeris-red-bg px-3 py-2 text-chrome font-bold text-aeris-danger">
           {status.message}
         </p>
       )}
       {status.kind === "submitted" && (
         <div className="mt-3 space-y-2">
-          <p className="flex items-center gap-1 rounded-md bg-emerald-500/15 px-2 py-1.5 text-xs text-emerald-700 dark:text-emerald-300">
+          <p className="flex items-center gap-1 rounded-[10px] bg-aeris-green-bg px-3 py-2 text-chrome font-bold text-aeris-ok">
             <CheckCircle2 className="h-3.5 w-3.5" />
             Report submitted to AERIS (id: {status.reportId.slice(0, 8)})
           </p>
           {lifecycle && (
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <div className="flex flex-wrap items-center gap-1.5 text-chrome">
               <span
-                className={`rounded-md px-2 py-0.5 font-semibold ${
+                className={`rounded-full px-2.5 py-0.5 font-extrabold ${
                   lifecycle.state === "resolved"
-                    ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
-                    : lifecycle.state === "dispatched"
-                      ? "bg-sky-500/20 text-sky-700 dark:text-sky-300"
-                      : lifecycle.state === "rejected"
-                        ? "bg-zinc-500/20 text-zinc-700 dark:text-zinc-300"
-                        : lifecycle.state === "reviewing"
-                          ? "bg-amber-500/20 text-amber-700 dark:text-amber-300"
-                          : "bg-blue-500/20 text-blue-700 dark:text-blue-300"
+                    ? "bg-aeris-green-bg text-aeris-ok"
+                    : lifecycle.state === "rejected"
+                      ? "bg-aeris-elev text-aeris-muted"
+                      : lifecycle.state === "reviewing"
+                        ? "bg-aeris-warm-bg text-aeris-warn"
+                        : "bg-aeris-kicker text-aeris-kicker-ink"
                 }`}
               >
                 {lifecycle.label}
               </span>
               {lifecycle.onchainMintStatus && lifecycle.onchainMintStatus !== "not_started" && (
-                <span className="rounded-md bg-purple-500/15 px-2 py-0.5 font-mono text-purple-700 dark:text-purple-300">
+                <span className="rounded-full bg-aeris-elev px-2.5 py-0.5 font-mono font-bold text-aeris-ink2">
                   on-chain: {lifecycle.onchainMintStatus}
                 </span>
               )}
@@ -464,7 +459,7 @@ export function IncidentDraftCard({
                   href={lifecycle.explorerUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-md bg-purple-500/15 px-2 py-0.5 font-mono text-purple-700 underline dark:text-purple-300"
+                  className="rounded-full bg-aeris-elev px-2.5 py-0.5 font-mono font-bold text-aeris-accent underline"
                 >
                   view on-chain
                 </a>
@@ -474,7 +469,7 @@ export function IncidentDraftCard({
         </div>
       )}
       {status.kind === "cancelled" && (
-        <p className="mt-3 rounded-md bg-black/10 px-2 py-1.5 text-xs opacity-70 dark:bg-white/10">
+        <p className="mt-3 rounded-[10px] bg-aeris-elev px-3 py-2 text-chrome font-semibold text-aeris-muted">
           Draft dismissed. You can still file the report manually from the report form.
         </p>
       )}
@@ -483,8 +478,8 @@ export function IncidentDraftCard({
         status.kind !== "cancelled" &&
         needsClarification &&
         nextQuestion && (
-          <div className="mt-4 rounded-md border border-dashed border-yellow-500/60 bg-yellow-500/10 p-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-yellow-700 dark:text-yellow-300">
+          <div className="mt-4 rounded-[12px] border-2 border-dashed border-aeris-warm/60 bg-aeris-panel-solid/70 p-3">
+            <p className="aeris-label text-aeris-warn">
               One more detail
             </p>
             <p className="mt-1 text-sm">{nextQuestion}</p>
@@ -531,7 +526,7 @@ export function IncidentDraftCard({
                 <X className="h-3.5 w-3.5" />
               </Button>
             </form>
-            <p className="mt-2 text-[10px] text-yellow-700/70 dark:text-yellow-300/70">
+            <p className="mt-2 text-chrome font-semibold text-aeris-muted">
               You can also click <strong>Confirm &amp; send report</strong> below to submit without
               this detail.
             </p>
@@ -545,11 +540,7 @@ export function IncidentDraftCard({
             size="sm"
             onClick={handleConfirm}
             disabled={status.kind === "submitting" || description.trim().length < 4}
-            className={
-              draft.urgent
-                ? "bg-red-600 text-white hover:bg-red-700"
-                : "bg-yellow-500 text-black hover:bg-yellow-600"
-            }
+            className={draft.urgent ? "aeris-btn-danger" : "aeris-btn-warm"}
           >
             {status.kind === "submitting" ? (
               <>

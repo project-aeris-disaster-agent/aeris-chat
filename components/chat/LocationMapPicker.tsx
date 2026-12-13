@@ -153,7 +153,7 @@ function CenterPinOverlay() {
       aria-hidden
     >
       <div className="relative h-9 w-7 -translate-y-[35%]">
-        <div className="absolute left-[3px] top-0 h-[22px] w-[22px] rounded-full border-2 border-white bg-red-500 shadow-[0_2px_6px_rgba(0,0,0,0.35)]" />
+        <div className="absolute left-[3px] top-0 h-[22px] w-[22px] rounded-full border-2 border-white bg-aeris-danger shadow-[0_2px_6px_rgba(15,42,71,0.35)]" />
         <div className="absolute bottom-0 left-[11px] h-0 w-0 border-x-4 border-t-[12px] border-x-transparent border-t-red-500" />
       </div>
     </div>,

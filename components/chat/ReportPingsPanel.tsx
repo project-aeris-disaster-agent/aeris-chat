@@ -4,7 +4,6 @@ import React from "react";
 import L from "leaflet";
 import { MapContainer, TileLayer, ZoomControl, useMap } from "react-leaflet";
 import { Loader2, MapPin, RefreshCw, Locate } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 type ReportPoint = {
   position: [number, number];
@@ -154,7 +153,7 @@ function PingLayer({ points }: { points: ReportPoint[] }) {
             iconSize: [18, 18],
             html:
               `<span class="relative flex h-[18px] w-[18px]">` +
-              `<span class="absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-60 animate-ping"></span>` +
+              `<span class="absolute inline-flex h-full w-full rounded-full bg-[#c8363c] opacity-60 animate-ping"></span>` +
               `</span>`,
           }),
         });
@@ -216,16 +215,12 @@ export function ReportPingsPanel() {
   return (
     <div className="flex h-full w-full flex-col">
       {/* City quick-jump toolbar */}
-      <div className="flex items-center gap-1.5 overflow-x-auto border-b border-border bg-background/60 px-2 py-1.5">
+      <div className="flex items-center gap-1.5 overflow-x-auto border-b border-aeris-border bg-aeris-panel-solid px-3 py-2">
         <button
           type="button"
           onClick={() => flyTo(null)}
-          className={cn(
-            "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
-            activeCity === null
-              ? "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-              : "border-border bg-muted/50 text-foreground hover:bg-muted",
-          )}
+          aria-pressed={activeCity === null}
+          className="aeris-chip min-h-[2.25rem] shrink-0 px-3 text-chrome"
         >
           <Locate className="h-3 w-3" />
           Philippines
@@ -238,12 +233,7 @@ export function ReportPingsPanel() {
               type="button"
               onClick={() => flyTo(city)}
               aria-pressed={isActive}
-              className={cn(
-                "inline-flex shrink-0 items-center rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
-                isActive
-                  ? "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                  : "border-border bg-muted/50 text-foreground hover:bg-muted",
-              )}
+              className="aeris-chip min-h-[2.25rem] shrink-0 px-3 text-chrome"
             >
               {city.label}
             </button>
@@ -278,37 +268,37 @@ export function ReportPingsPanel() {
       {/* Info overlay (left-stacked so it never collides with the top-right
           zoom control) */}
       <div className="pointer-events-none absolute left-2 top-2 z-[500] flex flex-col items-start gap-1.5">
-        <div className="pointer-events-auto flex items-center gap-1.5 rounded-md border border-border bg-background/90 px-2.5 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur">
-          <MapPin className="h-3.5 w-3.5 text-red-500" />
+        <div className="aeris-pill-surface pointer-events-auto flex items-center gap-1.5 px-3 py-1.5 text-chrome font-extrabold text-aeris-text">
+          <MapPin className="h-3.5 w-3.5 text-aeris-danger" aria-hidden />
           {status === "loading" && "Loading reports…"}
           {status === "error" && "Couldn't load reports"}
           {status === "ready" && `${points.length} report${points.length === 1 ? "" : "s"}`}
-          <span className="ml-1 border-l border-border pl-1.5 text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
+          <span className="aeris-label ml-1 border-l border-aeris-border pl-1.5">
             View only
           </span>
         </div>
         {status === "ready" && points.length > 0 && (
-          <div className="pointer-events-none flex items-center gap-1.5 rounded-md border border-border bg-background/90 px-2.5 py-1 text-[10px] text-muted-foreground shadow-sm backdrop-blur">
-            <span className="inline-block h-2 w-2 rounded-full bg-red-500 ring-2 ring-red-200" />
+          <div className="aeris-pill-surface pointer-events-none flex items-center gap-1.5 px-3 py-1 text-chrome font-bold text-aeris-ink2">
+            <span className="inline-block h-2 w-2 rounded-full bg-aeris-danger ring-2 ring-aeris-red-bg" aria-hidden />
             <span>{recentCount} in last 24h · tap a ping for details</span>
           </div>
         )}
       </div>
 
       {status === "loading" && (
-        <div className="pointer-events-none absolute inset-0 z-[400] flex items-center justify-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" />
+        <div className="pointer-events-none absolute inset-0 z-[400] flex items-center justify-center gap-2 text-body-sm font-bold text-aeris-muted">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
           Loading report pings…
         </div>
       )}
 
       {status === "error" && (
-        <div className="absolute inset-0 z-[400] flex flex-col items-center justify-center gap-3 bg-background/60 text-sm text-muted-foreground">
+        <div className="absolute inset-0 z-[400] flex flex-col items-center justify-center gap-3 bg-aeris-panel-solid/70 text-body-sm font-bold text-aeris-ink2">
           <p>Report map is temporarily unavailable.</p>
           <button
             type="button"
             onClick={() => void load()}
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+            className="aeris-btn-soft pointer-events-auto min-h-[2.25rem] text-chrome"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Retry
@@ -317,13 +307,13 @@ export function ReportPingsPanel() {
       )}
 
       {status === "ready" && points.length === 0 && (
-        <div className="pointer-events-none absolute inset-0 z-[400] flex items-center justify-center px-6 text-center text-sm text-muted-foreground">
+        <div className="pointer-events-none absolute inset-0 z-[400] flex items-center justify-center px-6 text-center text-body-sm font-bold text-aeris-muted">
           No community reports to show yet. New reports appear here as they come in.
         </div>
       )}
 
       {generatedLabel && status === "ready" && (
-        <div className="pointer-events-none absolute bottom-1 left-2 z-[500] rounded bg-background/80 px-1.5 py-0.5 text-[10px] text-muted-foreground backdrop-blur">
+        <div className="aeris-pill-surface pointer-events-none absolute bottom-1.5 left-2 z-[500] px-2 py-0.5 text-chrome font-bold text-aeris-muted">
           Updated {generatedLabel}
         </div>
       )}

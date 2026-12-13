@@ -87,82 +87,82 @@ export function SignupForm() {
   }
 
   return (
-    <div className="w-full max-w-md mx-auto">
+    <div className="panel-glass mx-auto w-full max-w-md p-6">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
-          <label htmlFor="full_name" className="block text-sm font-medium text-text-primary mb-1">
+          <label htmlFor="full_name" className="aeris-label mb-1.5 block">
             Full Name
           </label>
           <input
             id="full_name"
             type="text"
             {...register('full_name')}
-            className="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+            className="aeris-input h-11 w-full px-4 text-base"
             placeholder="John Doe"
           />
           {errors.full_name && (
-            <p className="mt-1 text-sm text-error">{errors.full_name.message}</p>
+            <p className="mt-1 text-chrome font-bold text-aeris-danger">{errors.full_name.message}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-text-primary mb-1">
+          <label htmlFor="email" className="aeris-label mb-1.5 block">
             Email
           </label>
           <input
             id="email"
             type="email"
             {...register('email')}
-            className="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+            className="aeris-input h-11 w-full px-4 text-base"
             placeholder="your@email.com"
           />
           {errors.email && (
-            <p className="mt-1 text-sm text-error">{errors.email.message}</p>
+            <p className="mt-1 text-chrome font-bold text-aeris-danger">{errors.email.message}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-text-primary mb-1">
+          <label htmlFor="password" className="aeris-label mb-1.5 block">
             Password
           </label>
           <input
             id="password"
             type="password"
             {...register('password')}
-            className="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+            className="aeris-input h-11 w-full px-4 text-base"
             placeholder="••••••••"
           />
           {errors.password && (
-            <p className="mt-1 text-sm text-error">{errors.password.message}</p>
+            <p className="mt-1 text-chrome font-bold text-aeris-danger">{errors.password.message}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="contact_no" className="block text-sm font-medium text-text-primary mb-1">
+          <label htmlFor="contact_no" className="aeris-label mb-1.5 block">
             Contact Number (Optional)
           </label>
           <input
             id="contact_no"
             type="tel"
             {...register('contact_no')}
-            className="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+            className="aeris-input h-11 w-full px-4 text-base"
             placeholder="+1234567890"
           />
           {errors.contact_no && (
-            <p className="mt-1 text-sm text-error">{errors.contact_no.message}</p>
+            <p className="mt-1 text-chrome font-bold text-aeris-danger">{errors.contact_no.message}</p>
           )}
         </div>
 
         {error && (
-          <div className="p-3 bg-error/10 border border-error rounded-lg">
-            <p className="text-sm text-error">{error}</p>
+          <div role="alert" className="aeris-notice px-3 py-2" data-tone="danger">
+            <p className="text-body-sm font-bold text-aeris-danger">{error}</p>
           </div>
         )}
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-secondary text-white py-2 px-4 rounded-lg font-medium hover:bg-secondary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="aeris-btn-cta w-full"
         >
           {loading ? 'Signing up...' : 'Sign Up'}
         </button>

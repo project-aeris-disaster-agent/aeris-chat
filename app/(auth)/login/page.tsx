@@ -10,17 +10,17 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-8 bg-primary">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-sky p-6">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-text-primary mb-2">Welcome Back</h1>
-          <p className="text-text-secondary">Sign in to your account</p>
+          <h1 className="aeris-title mb-2 text-3xl">Welcome Back</h1>
+          <p className="text-body-sm font-semibold text-aeris-muted">Sign in to your account</p>
         </div>
         <LoginForm />
         <div className="mt-6 text-center">
-          <p className="text-text-secondary">
+          <p className="text-body-sm font-semibold text-aeris-muted">
             Don&apos;t have an account?{' '}
-            <Link href="/signup" className="text-secondary hover:underline font-medium">
+            <Link href="/signup" className="font-extrabold text-aeris-accent hover:underline">
               Sign up
             </Link>
           </p>

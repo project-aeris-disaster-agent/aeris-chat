@@ -43,50 +43,50 @@ export function LoginForm() {
   }
 
   return (
-    <div className="w-full max-w-md mx-auto">
+    <div className="panel-glass mx-auto w-full max-w-md p-6">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-text-primary mb-1">
+          <label htmlFor="email" className="aeris-label mb-1.5 block">
             Email
           </label>
           <input
             id="email"
             type="email"
             {...register('email')}
-            className="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+            className="aeris-input h-11 w-full px-4 text-base"
             placeholder="your@email.com"
           />
           {errors.email && (
-            <p className="mt-1 text-sm text-error">{errors.email.message}</p>
+            <p className="mt-1 text-chrome font-bold text-aeris-danger">{errors.email.message}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-text-primary mb-1">
+          <label htmlFor="password" className="aeris-label mb-1.5 block">
             Password
           </label>
           <input
             id="password"
             type="password"
             {...register('password')}
-            className="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+            className="aeris-input h-11 w-full px-4 text-base"
             placeholder="••••••••"
           />
           {errors.password && (
-            <p className="mt-1 text-sm text-error">{errors.password.message}</p>
+            <p className="mt-1 text-chrome font-bold text-aeris-danger">{errors.password.message}</p>
           )}
         </div>
 
         {error && (
-          <div className="p-3 bg-error/10 border border-error rounded-lg">
-            <p className="text-sm text-error">{error}</p>
+          <div role="alert" className="aeris-notice px-3 py-2" data-tone="danger">
+            <p className="text-body-sm font-bold text-aeris-danger">{error}</p>
           </div>
         )}
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-secondary text-white py-2 px-4 rounded-lg font-medium hover:bg-secondary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="aeris-btn-cta w-full"
         >
           {loading ? 'Signing in...' : 'Sign In'}
         </button>

@@ -23,8 +23,8 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-text-secondary">Loading...</div>
+      <div className="flex min-h-screen items-center justify-center bg-sky">
+        <div className="text-body-sm font-bold text-aeris-muted">Loading…</div>
       </div>
     )
   }
