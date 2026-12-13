@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from 'next'
+// Nunito is bundled (not Google Fonts) so the app keeps its type offline.
+import '@fontsource-variable/nunito'
 import './globals.css'
 import { Providers } from '@/components/providers'
 import { PrivyProviders } from '@/components/providers/PrivyProviders'
@@ -8,8 +10,8 @@ import { InstallAppPrompt } from '@/components/InstallAppPrompt'
 import { PwaRegistrar } from '@/components/PwaRegistrar'
 
 export const metadata: Metadata = {
-  title: 'Aeris Chat - AI Chatbot',
-  description: 'AI Chatbot web application with session management',
+  title: 'AERIS Chat · bagyo.app',
+  description: 'Ask AERIS about storms, evacuation and hotlines, or report what is happening near you.',
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
@@ -26,6 +28,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: 'cover',
+  themeColor: '#e6f3ff',
 }
 
 export default function RootLayout({
@@ -59,7 +62,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="h-app overflow-hidden">
+      <body className="h-app overflow-hidden font-sans">
         <Providers>
           <PrivyProviders>
             <AuthProvider>

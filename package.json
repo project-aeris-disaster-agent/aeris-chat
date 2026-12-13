@@ -18,6 +18,7 @@
     "smoke:emergency": "npx tsx scripts/test-emergency.ts"
   },
   "dependencies": {
+    "@fontsource-variable/nunito": "^5.3.1",
     "@hookform/resolvers": "^3.3.4",
     "@privy-io/node": "^0.21.0",
     "@privy-io/react-auth": "^3.31.0",
